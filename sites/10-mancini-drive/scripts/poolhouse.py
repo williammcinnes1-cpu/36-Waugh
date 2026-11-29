@@ -1,6 +1,6 @@
 """Pool house for 10 Mancini Drive: the IGES pool house along the pavers' north-west side (15.8 x 8.1 m), hipped roof
 (15°) with a 30° through-gable centred on the pool. The gable carries a scissor-truss raked ceiling and runs out over
-the pavers as an open porch on two pillars beside the pool. Glass doors facing the pool, windows elsewhere, a galley
+the pavers as an open porch on two pillars beside the pool. Open to the pool (no glass on the pool side), windows elsewhere, a galley
 kitchen and a 6-seat table (under the raised ceiling) inside.
 
 Geometry is built in the paver frame (u along the pavers from the south-west end to the north-east wall, v across from
@@ -36,7 +36,7 @@ def openings():
     """per edge of L_POLY (edge i from vertex i to i+1): list of (s0, s1, z0, z1) along the edge from its start"""
     door, sill = (SLAB + 0.03, 2.4), (0.9, 2.2)
     return [
-        [(0.6, 4.9, *door), (5.5, 10.3, *door), (10.9, 15.2, *door)],  # facing the pool: glass sliders (middle under the gable)
+        [(0.6, 4.9, *door), (5.5, 10.3, *door), (10.9, 15.2, *door)],  # facing the pool: open bays (no glass)
         [(2.0, 6.1, *sill)],                                           # north-east end: window
         [(1.5, 4.5, 1.3, 2.2), (6.0, 9.6, 1.3, 2.2), (10.6, 15.3, 1.2, 2.2)],  # outer side: high windows, kitchen window
         [(2.0, 6.1, *sill)],                                           # south-west end: window
@@ -102,6 +102,8 @@ def build():
             if s1 - s0 > 1e-3 and z1 - z0 > 1e-3:
                 m.box("wall", p + e * s0, e * (s1 - s0), inward, z0, z1)
         for s0, s1, z0, z1 in ops:
+            if i == 0:
+                continue                                               # pool side is open: no glass, no frames
             a, b = p + e * s0 + inward / 2, p + e * s1 + inward / 2
             m.quad("glass", (*a, z0), (*b, z0), (*b, z1), (*a, z1))
             k = max(1, round((s1 - s0) / 1.5))
@@ -197,13 +199,10 @@ def build():
         for (x0, z0), (x1, z1) in (((gu0 - OVER, zb0), (gm, apex + 0.0)), ((gm, apex), (gu1 + OVER, zb0))):
             m.quad("fascia", (x0, vb, z0 - 0.22), (x1, vb, z1 - 0.22), (x1, vb, z1 + 0.02), (x0, vb, z0 + 0.02))
         if glazed:
-            m.tri("glass", (gu0, vw, EAVE), (gu1, vw, EAVE), (gm, vw, capex))
+            # pool side is open: no gable glass; clad band above the raked ceiling only, beam at the plate
             m.tri("wall", (gu0, vw, EAVE), (gm, vw, apex), (gm, vw, capex))
             m.tri("wall", (gm, vw, capex), (gm, vw, apex), (gu1, vw, EAVE))
-            for x in (gu0 + GABLE_W / 4, gm, gu1 - GABLE_W / 4):        # mullions in the gable glass
-                ztop = EAVE + math.tan(CEIL_PITCH) * min(x - gu0, gu1 - x)
-                m.box("frame", (x - 0.03, vw - 0.06), (0.06, 0), (0, 0.06), EAVE, ztop)
-            m.box("frame", (gu0, vw - 0.06), (GABLE_W, 0), (0, 0.06), EAVE - 0.04, EAVE + 0.04)
+            m.box("fascia", (gu0, vw - 0.1), (GABLE_W, 0), (0, 0.2), EAVE - 0.3, EAVE)
         else:
             m.tri("wall", (gu0, vw, EAVE), (gu1, vw, EAVE), (gm, vw, apex))
     # ceilings: flat at the plate, except a scissor-truss raked ceiling under the gable
