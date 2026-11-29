@@ -49,10 +49,10 @@ earlier was discarded at the client's request.
 House.IGS has walls, eaves and a flat ceiling but no roof surfaces, so the viewer shows the house without its hipped
 roof. House.SLDPRT (SolidWorks native) cannot be read without SolidWorks; a STEP export (.step/.stp) is needed.
 
-## Pool house (L-shaped, client design brief)
-`scripts/poolhouse.py`: the IGES pool house bar (15.8 × 8.1 m, butting the pavers) plus a 6.0 × 13.05 m wing wrapping
-the pavers' south-west end for shade over an outdoor kitchen (galley along the outer wall, island bench) and a 6-seat
-table. ≈207 m². Walls 2.55 m to the plate, 15° hipped roof over both parts with a valley at the corner, 0.45 m eaves
-(hip ridge 3.64 m above the slab). A 6 m wide, 30° through-gable over the middle of the bar, centred on the pool,
-has a glazed gable end facing the pool and a scissor-truss raked ceiling (15°) rising to 3.35 m inside; its ridge is 4.28 m. Glass sliders facing the pool, windows on the other sides (high sills on the outer wall).
-About 10.1 m from the north boundary (inside the 10 m line), 8.4 m from the house.
+## Pool house (client design brief)
+`scripts/poolhouse.py`: the IGES pool house, 15.8 × 8.1 m (≈128 m²), butting the pavers. Walls 2.55 m to the plate,
+15° hipped roof, 0.45 m eaves (hip ridge 3.64 m). A 6 m wide, 30° through-gable over the middle, centred on the pool,
+runs 1.4 m out over the pavers as an open porch on two 0.3 m pillars beside the pool's step-out; scissor-truss raked
+ceiling (15°) rising to 3.35 m inside and under the porch; glazed gable end over the middle glass sliders; gable ridge
+4.28 m. Galley kitchen at the south-west end, 6-seat table under the raised ceiling. The L-shaped wing tried earlier
+was removed at the client's request. About 10.1 m from the north boundary (inside the 10 m line).

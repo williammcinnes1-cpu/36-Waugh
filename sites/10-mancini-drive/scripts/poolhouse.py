@@ -1,6 +1,7 @@
-"""L-shaped pool house for 10 Mancini Drive: the IGES pool house bar along the pavers' north-west side, plus a wing
-wrapping the pavers' south-west end for shade over an outdoor kitchen and dining table. Hipped roof (15°), glass doors
-facing the pool, windows elsewhere, a galley kitchen and a 6-seat table inside.
+"""Pool house for 10 Mancini Drive: the IGES pool house along the pavers' north-west side (15.8 x 8.1 m), hipped roof
+(15°) with a 30° through-gable centred on the pool. The gable carries a scissor-truss raked ceiling and runs out over
+the pavers as an open porch on two pillars beside the pool. Glass doors facing the pool, windows elsewhere, a galley
+kitchen and a 6-seat table (under the raised ceiling) inside.
 
 Geometry is built in the paver frame (u along the pavers from the south-west end to the north-east wall, v across from
 the house side to the pool house; data/paver_frame.json) and returned as triangle lists per material, in MGA + height.
@@ -16,8 +17,9 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 # ---- design (metres, paver frame)
 BAR = (0.0, 15.82, 9.84, 17.95)        # u0, u1, v0, v1: the IGES pool house, widened to butt the pavers
-WING_DEPTH = 6.0                      # wing beyond the pavers' south-west end (u < 0)
-WING_V0 = 4.9                         # wing reaches across to about the middle of the pool end
+PORCH_V = 8.45                        # gable porch: pillar line over the pavers, beside the pool's step-out (pool edge v 8.27)
+PORCH_OVER = 0.3                      # gable overhang past the pillars
+PILLAR = 0.3                          # square pillars
 SLAB = 0.07                           # slab top above ground
 EAVE = 2.55                           # wall plate height above the slab
 PITCH = math.radians(15)
@@ -27,19 +29,17 @@ GABLE_PITCH = math.radians(30)        # steeper feature gable
 CEIL_PITCH = math.radians(15)         # scissor truss: raked ceiling at half the roof pitch
 T = 0.15                              # wall thickness
 
-L_POLY = [(-WING_DEPTH, WING_V0), (0.0, WING_V0), (0.0, BAR[2]), (BAR[1], BAR[2]), (BAR[1], BAR[3]), (-WING_DEPTH, BAR[3])]
+L_POLY = [(BAR[0], BAR[2]), (BAR[1], BAR[2]), (BAR[1], BAR[3]), (BAR[0], BAR[3])]
 
 
 def openings():
     """per edge of L_POLY (edge i from vertex i to i+1): list of (s0, s1, z0, z1) along the edge from its start"""
     door, sill = (SLAB + 0.03, 2.4), (0.9, 2.2)
     return [
-        [(0.5, 5.5, *door)],                                           # wing south-east end: glass sliders
-        [(0.35, 4.6, *door)],                                          # wing facing the pool end: glass
-        [(0.6, 4.9, *door), (5.5, 10.3, *door), (10.9, 15.2, *door)],  # bar facing the pool: glass sliders
-        [(2.0, 6.1, *sill)],                                           # bar north-east end: window
-        [(1.5, 4.5, 1.3, 2.2), (6.0, 9.0, 1.3, 2.2), (10.5, 13.5, 1.3, 2.2), (16.6, 21.2, 1.2, 2.2)],  # outer side, high
-        [(3.0, 6.0, *sill), (7.0, 11.6, *sill)],                       # wing south-west end: windows by the table
+        [(0.6, 4.9, *door), (5.5, 10.3, *door), (10.9, 15.2, *door)],  # facing the pool: glass sliders (middle under the gable)
+        [(2.0, 6.1, *sill)],                                           # north-east end: window
+        [(1.5, 4.5, 1.3, 2.2), (6.0, 9.6, 1.3, 2.2), (10.6, 15.3, 1.2, 2.2)],  # outer side: high windows, kitchen window
+        [(2.0, 6.1, *sill)],                                           # south-west end: window
     ]
 
 
@@ -164,9 +164,8 @@ def build():
                 t = vp / (vp - vq); out.append((P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])))
         return Polygon(out) if len(out) >= 3 else Polygon()
 
-    units = [hip_unit((-WING_DEPTH - OVER, BAR[1] + OVER, BAR[2] - OVER, BAR[3] + OVER)),
-             hip_unit((-WING_DEPTH - OVER, OVER, WING_V0 - OVER, BAR[3] + OVER)),
-             gable_unit((gu0 - OVER, gu1 + OVER, BAR[2] - OVER, BAR[3] + OVER))]
+    units = [hip_unit((BAR[0] - OVER, BAR[1] + OVER, BAR[2] - OVER, BAR[3] + OVER)),
+             gable_unit((gu0 - OVER, gu1 + OVER, PORCH_V - PORCH_OVER, BAR[3] + OVER))]
     for i, (Ri, Fi) in enumerate(units):
         for F, pl in Fi:
             vis = F
@@ -181,7 +180,7 @@ def build():
             for part in getattr(vis, "geoms", [vis]):
                 if part.geom_type == "Polygon" and part.area > 1e-4:
                     m.poly("roof", list(part.exterior.coords)[:-1], zf(pl))
-    outer = units[0][0].union(units[1][0])
+    outer = units[0][0]
     oc = list(outer.exterior.coords)
     for (a_, b_), (c_, d_) in zip(oc[:-1], oc[1:]):                   # fascia along the hip eaves
         m.quad("fascia", (a_, b_, ze - 0.2), (c_, d_, ze - 0.2), (c_, d_, ze), (a_, b_, ze))
@@ -193,7 +192,7 @@ def build():
     apex = EAVE + tg * GABLE_W / 2                                     # roof apex at the wall line
     capex = EAVE + math.tan(CEIL_PITCH) * GABLE_W / 2                  # scissor-truss ceiling apex
     for vw, glazed in ((BAR[2], True), (BAR[3], False)):
-        vb = vw - OVER if vw == BAR[2] else vw + OVER
+        vb = PORCH_V - PORCH_OVER if vw == BAR[2] else vw + OVER
         zb0 = EAVE - OVER * tg
         for (x0, z0), (x1, z1) in (((gu0 - OVER, zb0), (gm, apex + 0.0)), ((gm, apex), (gu1 + OVER, zb0))):
             m.quad("fascia", (x0, vb, z0 - 0.22), (x1, vb, z1 - 0.22), (x1, vb, z1 + 0.02), (x0, vb, z0 + 0.02))
@@ -214,13 +213,25 @@ def build():
     tc = math.tan(CEIL_PITCH)
     for x0, x1 in ((gu0, gm), (gm, gu1)):
         z0 = EAVE + tc * min(x0 - gu0, gu1 - x0); z1 = EAVE + tc * min(x1 - gu0, gu1 - x1)
-        m.quad("soffit", (x0, BAR[2], z0), (x1, BAR[2], z1), (x1, BAR[3], z1), (x0, BAR[3], z0))
+        m.quad("soffit", (x0, PORCH_V, z0), (x1, PORCH_V, z1), (x1, BAR[3], z1), (x0, BAR[3], z0))
+    # open gable porch: two pillars beside the pool, a beam across them, clad gable band above the raked ceiling
+    pc = PILLAR / 2
+    for x in (gu0 + 0.2 + pc, gu1 - 0.2 - pc):
+        m.box("pillar", (x - pc, PORCH_V - pc), (PILLAR, 0), (0, PILLAR), 0.0, EAVE)
+        m.box("pillar", (x - pc - 0.05, PORCH_V - pc - 0.05), (PILLAR + 0.1, 0), (0, PILLAR + 0.1), 0.0, 0.25)   # plinth
+    m.box("fascia", (gu0, PORCH_V - 0.1), (GABLE_W, 0), (0, 0.2), EAVE - 0.3, EAVE)
+    m.tri("wall", (gu0, PORCH_V, EAVE), (gm, PORCH_V, apex), (gm, PORCH_V, capex))
+    m.tri("wall", (gm, PORCH_V, capex), (gm, PORCH_V, apex), (gu1, PORCH_V, EAVE))
+    for xe in (gu0 - OVER, gu1 + OVER):                                 # porch eave lining under the gable sides
+        z = EAVE - OVER * tg
+        m.quad("soffit", (xe, PORCH_V - PORCH_OVER, z), (xe, BAR[2] - OVER, z), (gu0 if xe < gm else gu1, BAR[2] - OVER, EAVE),
+               (gu0 if xe < gm else gu1, PORCH_V - PORCH_OVER, EAVE))
     # galley kitchen along the outer wall in the wing, with an island; 6-seat table
-    m.box("cabinet", (-5.7, BAR[3] - T - 0.6), (5.4, 0), (0, 0.6), SLAB, SLAB + 0.86)
-    m.box("bench", (-5.72, BAR[3] - T - 0.62), (5.44, 0), (0, 0.62), SLAB + 0.86, SLAB + 0.9)
-    m.box("cabinet", (-4.8, 15.4), (3.6, 0), (0, 0.9), SLAB, SLAB + 0.86)
-    m.box("bench", (-4.85, 15.35), (3.7, 0), (0, 1.0), SLAB + 0.86, SLAB + 0.9)
-    tu, tv = -2.8, 9.5
+    m.box("cabinet", (0.3, BAR[3] - T - 0.6), (5.4, 0), (0, 0.6), SLAB, SLAB + 0.86)
+    m.box("bench", (0.28, BAR[3] - T - 0.62), (5.44, 0), (0, 0.62), SLAB + 0.86, SLAB + 0.9)
+    m.box("cabinet", (1.2, 15.4), (3.6, 0), (0, 0.9), SLAB, SLAB + 0.86)
+    m.box("bench", (1.15, 15.35), (3.7, 0), (0, 1.0), SLAB + 0.86, SLAB + 0.9)
+    tu, tv = GABLE_U, 13.3                                              # table under the raised ceiling
     m.box("table", (tu - 0.5, tv - 1.2), (1.0, 0), (0, 2.4), SLAB + 0.72, SLAB + 0.76)
     for du in (-0.45, 0.4):
         for dv in (-1.1, 1.05):
@@ -234,10 +245,10 @@ def build():
             for a in (-0.18, 0.16):
                 for b in (-0.18, 0.16):
                     m.box("chair", (cu + a, tv + dv + b), (0.03, 0), (0, 0.03), SLAB, SLAB + 0.42)
-    ridge = ze + tp * max(BAR[3] - BAR[2] + 2 * OVER, WING_DEPTH + 2 * OVER) / 2
+    ridge = ze + tp * (BAR[3] - BAR[2] + 2 * OVER) / 2
     ridge = max(ridge, EAVE + tg * GABLE_W / 2)
     info = {"footprint_m2": round(Lg.area, 1), "eave": EAVE, "pitch_deg": math.degrees(PITCH), "ridge": round(ridge, 2),
-            "bar": f"{BAR[1] - BAR[0]:.1f} x {BAR[3] - BAR[2]:.1f} m", "ceiling_peak": round(EAVE + math.tan(CEIL_PITCH) * GABLE_W / 2, 2), "wing": f"{WING_DEPTH:.1f} x {BAR[3] - WING_V0:.2f} m"}
+            "bar": f"{BAR[1] - BAR[0]:.1f} x {BAR[3] - BAR[2]:.1f} m", "ceiling_peak": round(EAVE + math.tan(CEIL_PITCH) * GABLE_W / 2, 2), "porch_depth": round(BAR[2] - PORCH_V, 2)}
     return m.k, Lg, info
 
 
@@ -263,3 +274,16 @@ def footprint_world():
 if __name__ == "__main__":
     k, Lg, info = build()
     print(info, {kk: len(vv) // 3 for kk, vv in k.items()})
+
+
+def porch_world():
+    """open gable porch (pillar line to the wall) and the two pillar squares, in MGA"""
+    F = json.load(open(DATA / "paver_frame.json"))
+    o, u, v = np.array(F["origin"]), np.array(F["u"]), np.array(F["v"])
+    w = lambda a, b: tuple(o + a * u + b * v)
+    gu0, gu1 = GABLE_U - GABLE_W / 2, GABLE_U + GABLE_W / 2
+    porch = Polygon([w(gu0, PORCH_V), w(gu1, PORCH_V), w(gu1, BAR[2]), w(gu0, BAR[2])])
+    pc = PILLAR / 2
+    pillars = [Polygon([w(x - pc, PORCH_V - pc), w(x + pc, PORCH_V - pc), w(x + pc, PORCH_V + pc), w(x - pc, PORCH_V + pc)])
+               for x in (gu0 + 0.2 + pc, gu1 - 0.2 - pc)]
+    return porch, pillars
