@@ -37,8 +37,10 @@ def openings():
     door, sill = (SLAB + 0.03, 2.4), (0.9, 2.2)
     return [
         [(0.6, 4.9, *door), (5.5, 10.3, *door), (10.9, 15.2, *door)],  # facing the pool: open bays (no glass)
-        [(2.0, 6.1, *sill)],                                           # north-east end: window
-        [(1.5, 4.5, 1.3, 2.2), (6.0, 9.6, 1.3, 2.2), (10.6, 15.3, 1.2, 2.2)],  # outer side: high windows, kitchen window
+        [(1.0, 3.4, *sill)],                                           # north-east end: window clear of the kitchen return
+        [(1.5, 4.5, 1.3, 2.2), (5.9, 7.0, 1.3, 2.2), (9.5, 10.6, 1.3, 2.2), (11.3, 15.0, 1.3, 2.2)],  # outer side: kitchen
+                                                                       # window, narrow windows either side of the
+                                                                       # chimney breast, high window by the pool table
         [(2.0, 6.1, *sill)],                                           # south-west end: window
     ]
 
@@ -225,29 +227,47 @@ def build():
         z = EAVE - OVER * tg
         m.quad("soffit", (xe, PORCH_V - PORCH_OVER, z), (xe, BAR[2] - OVER, z), (gu0 if xe < gm else gu1, BAR[2] - OVER, EAVE),
                (gu0 if xe < gm else gu1, PORCH_V - PORCH_OVER, EAVE))
-    # galley kitchen along the outer wall in the wing, with an island; 6-seat table
-    m.box("cabinet", (0.3, BAR[3] - T - 0.6), (5.4, 0), (0, 0.6), SLAB, SLAB + 0.86)
-    m.box("bench", (0.28, BAR[3] - T - 0.62), (5.44, 0), (0, 0.62), SLAB + 0.86, SLAB + 0.9)
-    m.box("cabinet", (1.2, 15.4), (3.6, 0), (0, 0.9), SLAB, SLAB + 0.86)
-    m.box("bench", (1.15, 15.35), (3.7, 0), (0, 1.0), SLAB + 0.86, SLAB + 0.9)
-    tu, tv = GABLE_U, 13.3                                              # table under the raised ceiling
-    m.box("table", (tu - 0.5, tv - 1.2), (1.0, 0), (0, 2.4), SLAB + 0.72, SLAB + 0.76)
-    for du in (-0.45, 0.4):
-        for dv in (-1.1, 1.05):
-            m.box("table", (tu + du, tv + dv), (0.06, 0), (0, 0.06), SLAB, SLAB + 0.72)
-    for side in (-1, 1):
-        for dv in (-0.8, 0.0, 0.8):
-            cu = tu + side * 0.85
-            m.box("chair", (cu - 0.22, tv + dv - 0.22), (0.44, 0), (0, 0.44), SLAB + 0.42, SLAB + 0.47)
-            bu = cu + side * 0.2
-            m.box("chair", (bu - 0.03, tv + dv - 0.22), (0.06, 0), (0, 0.44), SLAB + 0.47, SLAB + 0.92)
-            for a in (-0.18, 0.16):
-                for b in (-0.18, 0.16):
-                    m.box("chair", (cu + a, tv + dv + b), (0.03, 0), (0, 0.03), SLAB, SLAB + 0.42)
+    # ---- fit-out: kitchen in the east (north-east) back corner, open fireplace with chimney in the middle of the outer
+    #      (north) wall, couch facing the fire under the raised ceiling, pool table at the west (south-west) end
+    ib = BAR[3] - T                                                    # inner face of the outer wall
+    ie = BAR[1] - T                                                    # inner face of the north-east end wall
+    m.box("cabinet", (10.6, ib - 0.6), (ie - 10.6, 0), (0, 0.6), SLAB, SLAB + 0.86)          # L kitchen: back run
+    m.box("bench", (10.58, ib - 0.62), (ie - 10.58, 0), (0, 0.62), SLAB + 0.86, SLAB + 0.9)
+    m.box("cabinet", (ie - 0.6, 13.6), (0.6, 0), (0, ib - 0.6 - 13.6), SLAB, SLAB + 0.86)    # return along the end wall
+    m.box("bench", (ie - 0.62, 13.58), (0.62, 0), (0, ib - 0.6 - 13.58), SLAB + 0.86, SLAB + 0.9)
+    m.box("cabinet", (11.6, 14.6), (2.6, 0), (0, 0.9), SLAB, SLAB + 0.86)                  # island
+    m.box("bench", (11.55, 14.55), (2.7, 0), (0, 1.0), SLAB + 0.86, SLAB + 0.9)
+    # fireplace: stone breast inside, firebox and hearth, external chimney rising above the gable ridge
+    fu0, fu1 = GABLE_U - 1.0, GABLE_U + 1.0
+    m.box("stone", (fu0, ib - 0.45), (fu1 - fu0, 0), (0, 0.45), SLAB, EAVE)
+    m.box("firebox", (GABLE_U - 0.55, ib - 0.47), (1.1, 0), (0, 0.05), SLAB + 0.35, SLAB + 1.2)
+    m.box("fire", (GABLE_U - 0.4, ib - 0.44), (0.8, 0), (0, 0.04), SLAB + 0.38, SLAB + 0.7)
+    m.box("stone", (fu0 - 0.1, ib - 1.05), (fu1 - fu0 + 0.2, 0), (0, 0.6), SLAB, SLAB + 0.25)     # hearth
+    m.box("table", (fu0 - 0.1, ib - 0.52), (fu1 - fu0 + 0.2, 0), (0, 0.12), SLAB + 1.4, SLAB + 1.5)  # mantel
+    m.box("stone", (fu0, BAR[3]), (fu1 - fu0, 0), (0, 0.7), 0.0, EAVE + 0.4)                    # external breast
+    m.box("stone", (GABLE_U - 0.55, BAR[3] + 0.05), (1.1, 0), (0, 0.6), EAVE + 0.4, EAVE + tg * GABLE_W / 2 + 0.9)
+    m.box("fascia", (GABLE_U - 0.62, BAR[3] - 0.02), (1.24, 0), (0, 0.74), EAVE + tg * GABLE_W / 2 + 0.9,
+          EAVE + tg * GABLE_W / 2 + 1.0)                                                         # chimney cap
+    # couch facing the fire, coffee table
+    cu, cv = GABLE_U, 13.9
+    m.box("couch", (cu - 1.25, cv - 0.45), (2.5, 0), (0, 0.9), SLAB, SLAB + 0.42)
+    m.box("couch", (cu - 1.25, cv - 0.45), (2.5, 0), (0, 0.22), SLAB + 0.42, SLAB + 0.85)        # back (pool side)
+    for x in (cu - 1.25, cu + 1.03):
+        m.box("couch", (x, cv - 0.45), (0.22, 0), (0, 0.9), SLAB + 0.42, SLAB + 0.62)             # arms
+    m.box("table", (cu - 0.6, cv + 1.0), (1.2, 0), (0, 0.6), SLAB + 0.38, SLAB + 0.42)
+    m.box("table", (cu - 0.55, cv + 1.05), (1.1, 0), (0, 0.5), SLAB, SLAB + 0.38)
+    # pool table (8 ft: 2.54 x 1.42 m) at the west end
+    pu, pv = 3.4, 13.9
+    m.box("table", (pu - 1.27, pv - 0.71), (2.54, 0), (0, 1.42), SLAB + 0.62, SLAB + 0.8)
+    m.box("felt", (pu - 1.12, pv - 0.56), (2.24, 0), (0, 1.12), SLAB + 0.8, SLAB + 0.81)
+    for a_ in (-1.0, 0.85):
+        for b_ in (-0.5, 0.35):
+            m.box("table", (pu + a_, pv + b_), (0.15, 0), (0, 0.15), SLAB, SLAB + 0.62)
     ridge = ze + tp * (BAR[3] - BAR[2] + 2 * OVER) / 2
     ridge = max(ridge, EAVE + tg * GABLE_W / 2)
+    chimney_top = round(EAVE + tg * GABLE_W / 2 + 1.0, 2)
     info = {"footprint_m2": round(Lg.area, 1), "eave": EAVE, "pitch_deg": math.degrees(PITCH), "ridge": round(ridge, 2),
-            "bar": f"{BAR[1] - BAR[0]:.1f} x {BAR[3] - BAR[2]:.1f} m", "ceiling_peak": round(EAVE + math.tan(CEIL_PITCH) * GABLE_W / 2, 2), "porch_depth": round(BAR[2] - PORCH_V, 2)}
+            "bar": f"{BAR[1] - BAR[0]:.1f} x {BAR[3] - BAR[2]:.1f} m", "ceiling_peak": round(EAVE + math.tan(CEIL_PITCH) * GABLE_W / 2, 2), "porch_depth": round(BAR[2] - PORCH_V, 2), "chimney_top": chimney_top}
     return m.k, Lg, info
 
 

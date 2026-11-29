@@ -99,7 +99,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #ff9a1f"></span>0.25 m contours</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×5 (block is nearly flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House, pool, pavers and planned pool house from House.IGS, placed by fitting the house to the roof in the aerial. Pool house 15.8 × 8.1 m: walls 2.55 m, 15° hipped roof with a 6 m wide 30° gable centred on the pool. The gable runs 1.4 m out over the pavers as an open porch on two pillars beside the pool's step-out; scissor-truss ceiling rising to 3.35 m inside and under the porch; open to the pool (no glass on the pool side), windows on the other sides, kitchen and 6-seat table.</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House, pool, pavers and planned pool house from House.IGS, placed by fitting the house to the roof in the aerial. Pool house 15.8 × 8.1 m: walls 2.55 m, 15° hipped roof with a 6 m wide 30° gable centred on the pool. The gable runs 1.4 m out over the pavers as an open porch on two pillars beside the pool's step-out; scissor-truss ceiling rising to 3.35 m inside and under the porch; open to the pool (no glass on the pool side), windows on the other sides, L kitchen in the east back corner, open fireplace with a stone chimney in the middle of the back wall, couch facing the fire, pool table at the west end.</div>
 </details>
 
 <section class="sunbox" aria-label="Sun and shadows">
@@ -279,6 +279,11 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     table: new THREE.MeshLambertMaterial({ color: 0x9b7653 }),
     chair: new THREE.MeshLambertMaterial({ color: 0x2e2e2e }),
     pillar: new THREE.MeshLambertMaterial({ color: 0xe9e3d6 }),
+    stone: new THREE.MeshLambertMaterial({ color: 0xbfb19a }),
+    firebox: new THREE.MeshLambertMaterial({ color: 0x151515 }),
+    fire: new THREE.MeshBasicMaterial({ color: 0xff8a2a }),
+    couch: new THREE.MeshLambertMaterial({ color: 0x8b8f94 }),
+    felt: new THREE.MeshLambertMaterial({ color: 0x1f6b3a }),
   };
   for (const [kind, arr] of Object.entries(PL.ph_mesh)) {
     const g = new THREE.BufferGeometry();

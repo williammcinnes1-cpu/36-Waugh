@@ -54,5 +54,6 @@ roof. House.SLDPRT (SolidWorks native) cannot be read without SolidWorks; a STEP
 15° hipped roof, 0.45 m eaves (hip ridge 3.64 m). A 6 m wide, 30° through-gable over the middle, centred on the pool,
 runs 1.4 m out over the pavers as an open porch on two 0.3 m pillars beside the pool's step-out; scissor-truss raked
 ceiling (15°) rising to 3.35 m inside and under the porch; open to the pool (no glass on the pool side); gable ridge
-4.28 m. Galley kitchen at the south-west end, 6-seat table under the raised ceiling. The L-shaped wing tried earlier
+4.28 m. L kitchen in the north-east back corner, open fireplace with an external stone chimney (top ≈5.3 m) in the
+middle of the outer wall, couch facing the fire under the raised ceiling, 8 ft pool table at the south-west end. The L-shaped wing tried earlier
 was removed at the client's request. About 10.1 m from the north boundary (inside the 10 m line).
