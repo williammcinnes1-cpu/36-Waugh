@@ -32,13 +32,11 @@ overlap (IoU) 0.88 (`data/model_to_mga.json`). The model sits on the mean DEM le
 the roofline come from the model: a ≈49 m² covered area in the north-east corner between the wings and a 7.5 × 4.2 m
 slab on the west side by the driveway (`data/model_plan.json`).
 
-## Pool, pool area and bifold doors (client brief)
-`scripts/edit_model.py` edits the STEP in OpenCASCADE (via gmsh) and writes `model/337_Prior_Rd_Bilbul_pool_bifolds.step`:
-- the two big windows in the south wall facing the pool (≈2.42 m and ≈2.89 m wide) are cut down to the floor and fitted
-  with 3-panel bifold doors (aluminium frames, glass) to the existing head height;
-- the placeholder rectangle is replaced by a pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m
-  step-out, 1.6 m deep), centred on the placeholder, house-side edge kept, step-out away from the house;
-- pavers 1.6 m wide round the pool (as at Mancini), joined to a terrace from the new doors, all flush with the floor
-  (≈0.36 m above ground); ≈138 m² of paving; glass pool fence 1.2 m high, 1.0 m off the water, with a gate on the
-  house side (pool barrier required in NSW — check the AS 1926.1 details with the certifier).
-The pool area is 38 m from the boundary and 11 m clear of the bushfire buffer.
+## Pool and pool area (client brief; house unchanged)
+`scripts/edit_model.py` adds the pool to the STEP in OpenCASCADE (via gmsh) and writes `model/337_Prior_Rd_Bilbul_pool.step`.
+The house is left exactly as modelled (an earlier bifold-door edit was undone at the client's request); only the
+placeholder rectangle is removed. Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out,
+1.6 m deep), placed 4 m further from the house than the placeholder, step-out on the house side; pavers 1.6 m wide
+round it (≈152 m² including the pool), 0.15 m above ground; glass pool fence 1.2 m high, 1.0 m off the water, gate on
+the house side (NSW pool barrier: confirm AS 1926.1 details with the certifier). Pavers are 5.5 m from the house,
+34 m from the nearest boundary and 7 m clear of the bushfire buffer.

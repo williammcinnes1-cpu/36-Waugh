@@ -109,7 +109,7 @@ def main():
     from shapely.ops import unary_union
     PL = json.load(open(DATA / "pool_layout.json"))
     Pb = lambda x0, x1, z0, z1: _box(x0, -z1, x1, -z0)                   # model (x, z) rectangle -> plan frame (x, -z)
-    pav = put(unary_union([Pb(4.15, 13.6, 33.36, 35.8), Pb(*PL["pavers_outer"])]).__geo_interface__)
+    pav = put(Pb(*PL["pavers_outer"]).__geo_interface__)
     pool = put(unary_union([Pb(*PL["main"]), Pb(*PL["step"])]).__geo_interface__)
     fence = put(Pb(*PL["fence"]).__geo_interface__)
     d.polygon([P(*q) for q in pav.exterior.coords], fill=(232, 228, 218, 235), outline=(100, 100, 100, 255))
