@@ -123,6 +123,8 @@ def main():
     for arm in ("armA", "armB"):
         deck = put(Pb(*LI[arm]).__geo_interface__)
         d.polygon([P(*q) for q in deck.exterior.coords], fill=(168, 122, 82, 235), outline=(90, 60, 30, 255))
+    fr = put(Pb(*LI["fixed_roof"]).__geo_interface__)
+    d.polygon([P(*q) for q in fr.exterior.coords], fill=(110, 113, 109, 235), outline=(50, 50, 50, 255))
     d.line([P(*q) for q in fence.exterior.coords], fill=(255, 255, 255, 255), width=3)
     d.polygon([P(*q) for q in pool.exterior.coords], fill=(40, 170, 230, 240), outline=(0, 90, 160, 255))
     qx, qy = P(pool.centroid.x, pool.centroid.y)
@@ -161,7 +163,8 @@ def main():
         s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(150, 150, 150), outline=(255, 255, 255), width=3); s.text((x0 + 52, y), "House (STEP model, fitted to aerial)", font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(225, 222, 214), outline=(90, 90, 90)); s.text((x0 + 52, y), "Slabs / covered areas (STEP)", font=F(15), fill=(40, 40, 40)); y += 26
-    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(168, 122, 82), outline=(90, 60, 30)); s.text((x0 + 52, y), "L-shaped timber deck + pergola (vines, seating)", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(168, 122, 82), outline=(90, 60, 30)); s.text((x0 + 52, y), "L-shaped timber deck + pergola (vines, seating)"); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(110, 113, 109), outline=(50, 50, 50)); s.text((x0 + 52, y), "Fixed roof over the corner seating", font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(110, 150, 80), outline=(60, 90, 40)); s.text((x0 + 52, y), "Cottage garden beds", font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(40, 170, 230), outline=(232, 228, 218), width=4); s.text((x0 + 52, y), "Pool (as 10 Mancini Dr), pavers, picket fence", font=F(15), fill=(40, 40, 40)); y += 26
     for c, txt in ((3, "Bushfire prone: vegetation category 3"), (0, "Bushfire prone: vegetation buffer")):

@@ -91,7 +91,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it. Red brick house; the second big window facing the pool is now 3-panel bifold doors with a paved landing. L-shaped timber deck and pergola at the southern end (along the house and down the pool's south-east end) with vines and seating, white picket pool fence with a gate onto the pergola, cottage garden beds and small trees.</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it. Red brick house; the second big window facing the pool is now 3-panel bifold doors with a paved landing. L-shaped timber deck and pergola at the southern end (along the house and down the pool's south-east end) with vines, and a fixed sheet-metal roof over the corner seating, white picket pool fence with a gate onto the pergola, cottage garden beds and small trees.</div>
 </details>
 
 <section class="sunbox" aria-label="Sun and shadows">
@@ -208,7 +208,8 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
                 water: new THREE.MeshPhongMaterial({ color: 0x3fa9e0, transparent: true, opacity: 0.85, shininess: 90, side: THREE.DoubleSide }),
                 joist: L(0x6b4a30), deck: L(0xa87a52), timber: L(0x8a6240), vine: L(0x4f7a32), lounge: L(0x6b5a48), cushion: L(0xe8e0cf),
                 picket: L(0xf7f5ef), mulch: L(0x5a4330), hedge: L(0x3d5f2c), lavender: L(0x8e7fb8), rose: L(0x4d6e35), bloom: L(0xe58fae),
-                salvia: L(0x6a5aa8), trunk: L(0x5b4636), tree: L(0x6f8f4a) };
+                salvia: L(0x6a5aa8), trunk: L(0x5b4636), tree: L(0x6f8f4a),
+                roofsheet: L(0x6e716d), flashing: L(0x4b4e4b) };
   const brickUV = (g) => {                                                     // world-position UVs, 1 tile = 0.96 m x 0.96 m
     const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2), S = 1 / 0.96;
     for (let i = 0; i < p.count; i++) {

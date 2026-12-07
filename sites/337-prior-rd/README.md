@@ -44,7 +44,9 @@ round it (≈152 m² including the pool), 0.15 m above ground. Pavers are 5.5 m 
 - House shown in red brick (walls) with white eaves; its shape is unchanged.
 - L-shaped timber deck and pergola at the southern end (≈71 m²): one arm along the house (≈9 × 4.3 m), one down the
   pool's south-east end (4 × 8 m); 150 mm posts, beams and rafters at 2.7 m, vines on every post and over the rafters,
-  an outdoor lounge with a return, coffee table and two armchairs in the corner. 2.2 m clear of the house eaves.
+  an outdoor lounge with a return, coffee table and two armchairs in the corner. The corner (≈4.6 × 4.9 m incl.
+  overhang) has a fixed low-slope sheet-metal skillion roof on purlins, falling away from the house to a gutter;
+  vines stay on the posts there. 2.2 m clear of the house eaves.
 - Paved landing from the new bifold doors to the pool area.
 - Country-style white timber picket pool fence, 1.2 m: 70 mm pickets with 90 mm gaps, rails on the pool side, posts
   every 2.4 m, gate onto the pergola's house-side arm (intent of AS 1926.1; the certifier confirms gaps, gate latch and non-climbable zones).

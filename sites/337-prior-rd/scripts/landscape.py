@@ -93,12 +93,28 @@ def build():
     for px, pz in posts:
         for k in range(6):
             t.blob("vine", px + rnd.uniform(-0.1, 0.1), TOP + 0.3 + k * 0.42, pz + rnd.uniform(-0.1, 0.1), 0.28, 0.3, 0.28, rnd=rnd)
+    corner = (armB[0], armB[1], armA[2], armA[3])                       # where the two arms meet: fixed roof
+    in_corner = lambda x, z: corner[0] - 0.4 < x < corner[1] + 0.4 and corner[2] - 0.4 < z < corner[3] + 0.4
     for arm in (armA, armB):
         for i in range(40):
             vx = rnd.uniform(arm[0], arm[1]); vz = rnd.uniform(arm[2], arm[3])
             near = min(math.hypot(vx - px, vz - pz) for px, pz in posts)
-            if rnd.random() < 0.85 - 0.12 * near:
+            if rnd.random() < 0.85 - 0.12 * near and not in_corner(vx, vz):
                 t.blob("vine", vx, TOP + H + 0.28, vz, rnd.uniform(0.5, 0.9), 0.18, rnd.uniform(0.5, 0.9), rnd=rnd)
+    # fixed roof over the corner: low-slope sheet-metal skillion on purlins, falling away from the house, gutter on the
+    # low (pool-side) edge
+    rx0, rx1, rz0, rz1 = corner[0] - 0.3, corner[1] + 0.3, corner[2] - 0.3, corner[3] + 0.3
+    yh, yl = TOP + H + 0.42, TOP + H + 0.24                             # high side (house) and low side
+    yat = lambda z: yh + (yl - yh) * (z - rz0) / (rz1 - rz0)
+    t.quad("roofsheet", (rx0, yh, rz0), (rx1, yh, rz0), (rx1, yl, rz1), (rx0, yl, rz1))
+    t.quad("roofsheet", (rx0, yh - 0.03, rz0), (rx0, yl - 0.03, rz1), (rx1, yl - 0.03, rz1), (rx1, yh - 0.03, rz0))
+    for xe in (rx0, rx1):                                                # side flashings
+        t.quad("flashing", (xe, yh - 0.1, rz0), (xe, yh + 0.01, rz0), (xe, yl + 0.01, rz1), (xe, yl - 0.1, rz1))
+    t.quad("flashing", (rx0, yh - 0.12, rz0), (rx1, yh - 0.12, rz0), (rx1, yh + 0.01, rz0), (rx0, yh + 0.01, rz0))
+    t.box("flashing", rx0, rx1, yl - 0.14, yl - 0.02, rz1, rz1 + 0.12)  # gutter
+    z = rz0 + 0.4
+    while z < rz1 - 0.2:                                                # purlins between rafters and sheet
+        t.box("timber", rx0 + 0.1, rx1 - 0.1, TOP + H + 0.2, yat(z) - 0.03, z - 0.035, z + 0.035); z += 1.0
     # seating in the corner of the L: lounge along the house-side edge, return down arm B, coffee table, two armchairs
     cxA, sz0 = armB[0] + 0.3, armA[2] + 0.45
     t.box("lounge", cxA - 4.0, cxA + 3.2, TOP, TOP + 0.42, sz0, sz0 + 0.85)
@@ -185,7 +201,7 @@ def build():
         for k in range(4):
             t.blob("vine", gx + rnd.uniform(-0.25, 0.25), TOP + 0.3 + k * 0.3, fz0 - 0.12, 0.3, 0.25, 0.12, rnd=rnd)
     info = {"deck": [round(dx0, 2), round(dx1, 2), dz0, round(dz1, 2)], "armA": [round(v, 2) for v in armA],
-            "armB": [round(v, 2) for v in armB], "landing": [door[0] - 0.4, min(door[1] + 0.4, armA[0]), 33.45, round(PAV[2], 2)], "pergola_height": H,
+            "armB": [round(v, 2) for v in armB], "fixed_roof": [round(v, 2) for v in (rx0, rx1, rz0, rz1)], "landing": [door[0] - 0.4, min(door[1] + 0.4, armA[0]), 33.45, round(PAV[2], 2)], "pergola_height": H,
             "fence": [round(v, 2) for v in (fx0, fx1, fz0, fz1)], "beds": [[round(v, 2) for v in b] for b in beds]}
     return {k: np.array(v, float) for k, v in t.k.items()}, info
 
