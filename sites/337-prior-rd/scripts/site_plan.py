@@ -99,11 +99,25 @@ def main():
     from shapely import affinity
     tf = json.load(open(DATA / "model_to_mga.json")); MP = json.load(open(DATA / "model_plan.json"))
     put = lambda g: affinity.translate(affinity.rotate(shape(g), tf["rotation_deg"], origin=(0, 0)), tf["tx"], tf["ty"])
-    for sg in MP["slabs"]:
+    for sg in MP["slabs"][:1]:                                           # covered slab (the other one was the pool placeholder)
         g = put(sg)
         for part in getattr(g, "geoms", [g]):
             if part.geom_type == "Polygon" and part.area > 1:
                 d.polygon([P(*q) for q in part.exterior.coords], fill=(225, 222, 214, 220), outline=(90, 90, 90, 255))
+    # pool (same size as 10 Mancini Drive), paved terrace and glass pool fence from the edited model
+    from shapely.geometry import box as _box
+    from shapely.ops import unary_union
+    PL = json.load(open(DATA / "pool_layout.json"))
+    Pb = lambda x0, x1, z0, z1: _box(x0, -z1, x1, -z0)                   # model (x, z) rectangle -> plan frame (x, -z)
+    pav = put(unary_union([Pb(4.15, 13.6, 33.36, 35.8), Pb(*PL["pavers_outer"])]).__geo_interface__)
+    pool = put(unary_union([Pb(*PL["main"]), Pb(*PL["step"])]).__geo_interface__)
+    fence = put(Pb(*PL["fence"]).__geo_interface__)
+    d.polygon([P(*q) for q in pav.exterior.coords], fill=(232, 228, 218, 235), outline=(100, 100, 100, 255))
+    d.line([P(*q) for q in fence.exterior.coords], fill=(120, 200, 235, 255), width=2)
+    d.polygon([P(*q) for q in pool.exterior.coords], fill=(40, 170, 230, 240), outline=(0, 90, 160, 255))
+    qx, qy = P(pool.centroid.x, pool.centroid.y)
+    d.text((qx - 120, qy + 10), "POOL 12.0 × 4.4 m\n+ 4.4 × 2.4 m step-out", font=F(12, True), fill="white", anchor="mm", align="center",
+           stroke_width=3, stroke_fill=(0, 60, 110))
     hm = put(MP["house"])
     d.polygon([P(*q) for q in hm.exterior.coords], fill=(255, 255, 255, 60), outline=(255, 255, 255, 255))
     d.line([P(*q) for q in hm.exterior.coords], fill=(255, 255, 255, 255), width=3)
@@ -137,6 +151,7 @@ def main():
         s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(150, 150, 150), outline=(255, 255, 255), width=3); s.text((x0 + 52, y), "House (STEP model, fitted to aerial)", font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(225, 222, 214), outline=(90, 90, 90)); s.text((x0 + 52, y), "Slabs / covered areas (STEP)", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(40, 170, 230), outline=(232, 228, 218), width=4); s.text((x0 + 52, y), "Pool (as 10 Mancini Dr), pavers, fence", font=F(15), fill=(40, 40, 40)); y += 26
     for c, txt in ((3, "Bushfire prone: vegetation category 3"), (0, "Bushfire prone: vegetation buffer")):
         s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=BF_COL[c], outline=(120, 80, 0)); s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     y += 12

@@ -124,14 +124,20 @@ def main():
     hm = affinity.translate(affinity.rotate(hp, tf["rotation_deg"], origin=(0, 0)), tf["tx"], tf["ty"])
     x0, y0, x1, y1 = hm.bounds
     ground = float(np.mean([zat(x, y) for x in np.arange(x0, x1, 1.0) for y in np.arange(y0, y1, 1.0) if hm.contains(_P(x, y))]))
-    y_base = float(T[..., 1].min())
+    lay = DATA / "pool_layout.json"
+    y_base = json.load(open(lay))["ground"] if lay.exists() else float(T[..., 1].min())   # model ground level (pool dips below)
     z = T[..., 1] - y_base + ground
     nrm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12
     ymax, ymin = T[:, :, 1].max(1), T[:, :, 1].min(1)
     kind = np.where(ymax < y_base + 0.55, 2, np.where((np.abs(nrm[:, 1]) > 0.25) & (ymin > y_base + 1.9), 1, 0))   # 0 wall, 1 roof, 2 slab
+    names = np.array(["wall", "roof", "slab"])[kind].astype(object)
+    kp = DATA / "house_tris_kinds.json"                          # edited model: pool, pavers, fence, bifold doors
+    if kp.exists():
+        lab = np.array(json.load(open(kp)), dtype=object)
+        names = np.where(lab == "orig", names, lab)
     model = {}
-    for k, name in ((0, "wall"), (1, "roof"), (2, "slab")):
-        sel = kind == k
+    for name in sorted(set(names)):
+        sel = names == name
         P3 = np.stack([e[sel] - E0, z[sel] - H0, n[sel] - N0], axis=-1).reshape(-1)
         model[name] = [round(float(v), 3) for v in P3]
     house_centre = [round(hm.centroid.x - E0, 2), round(ground - H0 + (y_base * 0) + 6.5, 2), round(hm.centroid.y - N0, 2)]

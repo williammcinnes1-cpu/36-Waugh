@@ -62,6 +62,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <dt>Zoning</dt><dd>RU1 Primary Production</dd>
     <dt>Min. lot size</dt><dd>20 ha</dd>
     <dt>Bushfire</dt><dd>prone: buffer ≈28% of lot</dd>
+    <dt>Pool</dt><dd>12.0 × 4.4 m + 4.4 × 2.4 m step-out</dd>
     <dt>Ground</dt><dd id="f-ground">–</dd>
     <dt>Fall</dt><dd id="f-fall">–</dd>
   </dl>
@@ -71,7 +72,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap).</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out) on the placeholder, paved terrace at floor level, glass pool fence; the two big windows facing it are now 3-panel bifold doors.</div>
 </details>
 
 <div class="views" role="group" aria-label="Camera views">
@@ -149,7 +150,13 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   // house from 337_Prior_Rd_Bilbul.STEP, placed on the roof in the aerial
   const MAT = { wall: new THREE.MeshLambertMaterial({ color: 0xece6da, side: THREE.DoubleSide }),
                 roof: new THREE.MeshLambertMaterial({ color: 0x5c6166, side: THREE.DoubleSide }),
-                slab: new THREE.MeshLambertMaterial({ color: 0xc9c4ba, side: THREE.DoubleSide }) };
+                slab: new THREE.MeshLambertMaterial({ color: 0xc9c4ba, side: THREE.DoubleSide }),
+                paving: new THREE.MeshLambertMaterial({ color: 0xe6e1d6, side: THREE.DoubleSide }),
+                coping: new THREE.MeshLambertMaterial({ color: 0xf2efe8, side: THREE.DoubleSide }),
+                water: new THREE.MeshPhongMaterial({ color: 0x3fa9e0, transparent: true, opacity: 0.85, shininess: 90, side: THREE.DoubleSide }),
+                fence: new THREE.MeshPhongMaterial({ color: 0xa8d0e0, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }),
+                glass: new THREE.MeshPhongMaterial({ color: 0x7fb2cf, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }),
+                frame: new THREE.MeshLambertMaterial({ color: 0x1f2224, side: THREE.DoubleSide }) };
   const houseGroup = new THREE.Group(); scene.add(houseGroup);
   for (const [kind, arr] of Object.entries(site.model)) {
     const f = new Float32Array(arr.length);
