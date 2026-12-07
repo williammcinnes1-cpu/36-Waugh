@@ -1,0 +1,204 @@
+<title>337 Prior Road 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: full-bleed 3D survey view; a compact field-card panel top-left, view buttons along the bottom edge */
+:root {
+  --bg: #e7edf1; --panel: rgba(250, 251, 249, 0.94); --ink: #1d2a2f; --muted: #56656b; --line: #c9d3d6;
+  --accent: #1f6fd1; --boundary: #d62a24; --btn: #ffffff; --btn-on: #1d2a2f; --btn-on-ink: #ffffff;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11181b; --panel: rgba(22, 30, 33, 0.92); --ink: #e6edee; --muted: #9db0b5; --line: #33444a;
+  --accent: #6aa8ff; --boundary: #ff5a50; --btn: #1e2a2e; --btn-on: #e6edee; --btn-on-ink: #11181b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11181b; --panel: rgba(22, 30, 33, 0.92); --ink: #e6edee; --muted: #9db0b5; --line: #33444a;
+  --accent: #6aa8ff; --boundary: #ff5a50; --btn: #1e2a2e; --btn-on: #e6edee; --btn-on-ink: #11181b; color-scheme: dark }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.card {
+  position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px));
+  width: min(310px, calc(100vw - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); backdrop-filter: blur(6px);
+}
+.card summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card summary::-webkit-details-marker { display: none; }
+.card h1 { font-size: 17px; margin: 0; font-weight: 600; text-wrap: balance; }
+.card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.card .chev { font-size: 12px; color: var(--muted); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 10px; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 0; }
+.key { display: grid; gap: 6px; font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 10px; }
+.key label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.swatch { width: 22px; height: 4px; border-radius: 2px; flex: none; }
+.note { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+.views {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px;
+}
+.views button { font: 500 13px var(--sans); color: var(--ink); background: var(--btn); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-ink); border-color: var(--btn-on); }
+.views button:focus-visible, .key input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lbl { position: fixed; left: 0; top: 0; pointer-events: none; font: 600 12px var(--sans); color: #fff; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.7); }
+.lbl.edge { font-family: var(--mono); font-size: 11px; }
+.credit { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); font-size: 10.5px; color: #fff; text-shadow: 0 0 3px #000; text-align: right; max-width: 60vw; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--muted); pointer-events: none; }
+@media (max-width: 560px) { .credit { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); } }
+</style>
+
+<div id="stage"></div>
+<div id="status">Loading site…</div>
+<div id="labels"></div>
+
+<details class="card" id="card" open>
+  <summary><div><h1>337 Prior Road</h1><div class="sub">Bilbul NSW 2680 · Lot 6 DP1063416</div></div><span class="chev">details</span></summary>
+  <dl>
+    <dt>Lot area</dt><dd id="f-area">–</dd>
+    <dt>Zoning</dt><dd>RU1 Primary Production</dd>
+    <dt>Min. lot size</dt><dd>20 ha</dd>
+    <dt>Bushfire</dt><dd>prone: buffer ≈28% of lot</dd>
+    <dt>Ground</dt><dd id="f-ground">–</dd>
+    <dt>Fall</dt><dd id="f-fall">–</dd>
+  </dl>
+  <div class="key">
+    <label><span class="swatch" style="background: var(--boundary)"></span>Lot boundary</label>
+    <label><input type="checkbox" id="t-bf"> <span class="swatch" style="background: #ff9a3c"></span>Bushfire prone land</label>
+    <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
+    <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
+  </div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014.</div>
+</details>
+
+<div class="views" role="group" aria-label="Camera views">
+  <button id="v-over" aria-pressed="true">Overview</button>
+  <button id="v-house">House</button>
+  <button id="v-top">Plan</button>
+</div>
+<div class="credit">Imagery, cadastre and elevation © State of New South Wales (Spatial Services), CC BY 4.0</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(async function () {
+  const status = document.getElementById("status");
+  let site;
+  try { site = await (await fetch("site.json")).json(); }
+  catch (e) { status.textContent = "Could not load the site data. Reload the page to try again."; return; }
+  const F = site.facts;
+  document.getElementById("f-area").textContent = `≈${site.area_m2.toLocaleString()} m² (${(site.area_m2 / 1e4).toFixed(2)} ha)`;
+  document.getElementById("f-ground").textContent = `${F.lot_min.toFixed(1)}–${F.lot_max.toFixed(1)} m AHD`;
+  document.getElementById("f-fall").textContent = `≈${F.plane_slope_pct.toFixed(2)}% (nearly level)`;
+  try { if (window.matchMedia("(max-width: 560px)").matches) document.getElementById("card").open = false; } catch (e) {}
+
+  const stage = document.getElementById("stage");
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcfe2ef);
+  scene.fog = new THREE.Fog(0xcfe2ef, 420, 900);
+  const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 3000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 700;
+  scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x8a8268, 0.85));
+  const sun = new THREE.DirectionalLight(0xfff1dc, 0.6); sun.position.set(-80, 120, 60); scene.add(sun);
+
+  const T = site.terrain, cols = T.xs.length, rows = T.ns.length, ext = T.extent;
+  const tg = new THREE.BufferGeometry();
+  const tpos = new Float32Array(cols * rows * 3), tuv = new Float32Array(cols * rows * 2);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * cols + c;
+    tpos.set([T.xs[c], T.h[i], -T.ns[r]], i * 3);
+    tuv.set([(T.xs[c] - ext[0]) / (ext[1] - ext[0]), (T.ns[r] - ext[2]) / (ext[3] - ext[2])], i * 2);
+  }
+  const tidx = [];
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + 1, d = a + cols, e = d + 1; tidx.push(a, d, b, b, d, e); }
+  tg.setAttribute("position", new THREE.BufferAttribute(tpos, 3)); tg.setAttribute("uv", new THREE.BufferAttribute(tuv, 2));
+  tg.setIndex(tidx); tg.computeVertexNormals();
+  const load = (url) => new Promise((res) => new THREE.TextureLoader().load(url, (t) => { t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); }, undefined, () => res(null)));
+  const [texA, texB] = await Promise.all([load("aerial.jpg"), load("aerial_bushfire.jpg")]);
+  const tmat = new THREE.MeshLambertMaterial({ map: texA, color: texA ? 0xffffff : 0x9fae86 });
+  scene.add(new THREE.Mesh(tg, tmat));
+  const baseH = Float32Array.from(T.h);
+
+  function ribbon(pts, width, color, lift) {
+    const pos = [], idx = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
+      let dx = q[0] - o[0], dz = -(q[2] - o[2]); const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+      const nx = -dz * width / 2, nz = dx * width / 2;
+      pos.push(p[0] + nx, p[1] + lift, -p[2] + nz, p[0] - nx, p[1] + lift, -p[2] - nz);
+      if (i < pts.length - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+    m.userData.base = Float32Array.from(pos); m.userData.lift = lift; return m;
+  }
+  const boundary = ribbon(site.boundary, 0.9, 0xd62a24, 0.15); scene.add(boundary);
+  const contourGroup = new THREE.Group();
+  for (const c of site.contours) contourGroup.add(ribbon(c.pts, c.major ? 0.4 : 0.22, c.major ? 0x2fb4ff : 0x8fd6ff, 0.08));
+  scene.add(contourGroup);
+
+  const labels = [], host = document.getElementById("labels");
+  function addLabel(text, x, g, dy, z, cls) {
+    const el = document.createElement("div"); el.className = "lbl" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
+    labels.push({ el, x, y: g + dy, z, g, dy });
+  }
+  for (const e of site.edges) addLabel(e.label, e.p[0], e.p[1], 1.5, -e.p[2], "edge");
+  const A = site.address; addLabel("House (address point)", A[0], A[1], 9, -A[2]);
+  const v3 = new THREE.Vector3();
+  function placeLabels() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const L of labels) {
+      v3.set(L.x, L.y, L.z).project(camera);
+      const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+      L.el.hidden = !vis;
+      if (vis) L.el.style.transform = `translate(${(v3.x + 1) / 2 * w}px, ${(1 - v3.y) / 2 * h}px) translate(-50%, -50%)`;
+    }
+  }
+  function setExag(k) {
+    const p = tg.attributes.position; for (let i = 0; i < baseH.length; i++) p.setY(i, baseH[i] * k); p.needsUpdate = true; tg.computeVertexNormals();
+    for (const m of [boundary, ...contourGroup.children]) {
+      const b = m.userData.base, a = m.geometry.attributes.position, lift = m.userData.lift;
+      for (let i = 0; i < a.count; i++) a.setY(i, (b[i * 3 + 1] - lift) * k + lift); a.needsUpdate = true;
+    }
+    for (const L of labels) L.y = L.g * k + L.dy;
+  }
+  const VIEWS = {
+    "v-over": { eye: [150, 140, 190], at: [0, 0, 0] },
+    "v-house": { eye: [A[0] + 45, 22, -A[2] + 55], at: [A[0], 2, -A[2]] },
+    "v-top": { eye: [0.01, 330, 0.01], at: [0, 0, 0] },
+  };
+  let anim = null;
+  function go(id) {
+    const v = VIEWS[id];
+    document.querySelectorAll(".views button").forEach((b) => b.setAttribute("aria-pressed", String(b.id === id)));
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const to = { eye: new THREE.Vector3(...v.eye), at: new THREE.Vector3(...v.at) };
+    if (reduce || !camera.position.lengthSq()) { camera.position.copy(to.eye); controls.target.copy(to.at); controls.update(); return; }
+    anim = { from: { eye: camera.position.clone(), at: controls.target.clone() }, to, t0: performance.now() };
+  }
+  Object.keys(VIEWS).forEach((id) => document.getElementById(id).addEventListener("click", () => go(id)));
+  go("v-over");
+  document.getElementById("t-bf").addEventListener("change", (e) => { tmat.map = e.target.checked && texB ? texB : texA; tmat.needsUpdate = true; });
+  document.getElementById("t-contours").addEventListener("change", (e) => { contourGroup.visible = e.target.checked; });
+  document.getElementById("t-exag").addEventListener("change", (e) => setExag(e.target.checked ? 10 : 1));
+  window.addEventListener("resize", () => { camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight); });
+  status.hidden = true;
+  (function loop(now) {
+    if (anim) {
+      const t = Math.min(1, (now - anim.t0) / 900), s = t * t * (3 - 2 * t);
+      camera.position.lerpVectors(anim.from.eye, anim.to.eye, s); controls.target.lerpVectors(anim.from.at, anim.to.at, s);
+      if (t >= 1) anim = null;
+    }
+    controls.update(); renderer.render(scene, camera); placeLabels(); requestAnimationFrame(loop);
+  })(performance.now());
+})();
+</script>
