@@ -1,6 +1,6 @@
 """Add a pool to 337_Prior_Rd_Bilbul.STEP without changing the house: the placeholder rectangle is replaced by a pool the
 same size as 10 Mancini Drive (T: 12.0 x 4.4 m + 4.4 x 2.4 m step-out), moved 4 m further from the house, step-out on
-the house side, pavers 1.6 m wide round it, 0.15 m above the ground, glass pool fence with a gate. Writes a STEP and a triangle
+the house side, pavers 1.6 m wide round it, 0.15 m above the ground (fence and garden: scripts/landscape.py). Writes a STEP and a triangle
 mesh with a kind per triangle."""
 import json, sys
 import numpy as np
@@ -39,16 +39,8 @@ cop_out, _ = occ.fuse([(3, B(M0[0] - 0.3, M0[1] + 0.3, TOP, TOP + 0.04, M0[2] - 
 cop_in, _ = occ.fuse([(3, B(M0[0], M0[1], TOP - 0.1, TOP + 0.1, M0[2], M0[3]))], [(3, B(S0[0], S0[1], TOP - 0.1, TOP + 0.1, S0[2], S0[3] + 0.01))])
 cop, _ = occ.cut(cop_out, cop_in)
 for d, t in cop: kinds[t] = "coping"
-# 5. glass pool fence 1.2 m high, 1.0 m off the pool, gate in the house-side run
+# 5. the pool fence and garden are built by scripts/landscape.py (country-style picket fence)
 fx0, fx1, fz0, fz1 = M0[0] - 1.0, M0[1] + 1.0, S0[2] - 1.0, M0[3] + 1.0
-gx = cx - 0.5
-runs = [((fx0, fz0), (gx, fz0)), ((gx + 1.0, fz0), (fx1, fz0)), ((fx1, fz0), (fx1, fz1)), ((fx1, fz1), (fx0, fz1)), ((fx0, fz1), (fx0, fz0))]
-for (xa, za), (xb, zb) in runs:
-    if abs(za - zb) < 1e-6:
-        kinds[B(min(xa, xb), max(xa, xb), TOP + 0.04, TOP + 1.24, za - 0.006, za + 0.006)] = "fence"
-    else:
-        kinds[B(xa - 0.006, xa + 0.006, TOP + 0.04, TOP + 1.24, min(za, zb), max(za, zb))] = "fence"
-kinds[B(gx + 0.02, gx + 0.98, TOP + 0.06, TOP + 1.24, fz0 - 0.006, fz0 + 0.006)] = "fence"     # gate
 json.dump({"main": M0, "step": S0, "pavers_outer": list(PAV),
            "fence": [fx0, fx1, fz0, fz1], "floor": FLOOR, "ground": G0}, open(sys.argv[3].replace(".npy", "_layout.json"), "w"))
 occ.synchronize()

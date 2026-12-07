@@ -131,6 +131,7 @@ def main():
     ymax, ymin = T[:, :, 1].max(1), T[:, :, 1].min(1)
     kind = np.where(ymax < y_base + 0.55, 2, np.where((np.abs(nrm[:, 1]) > 0.25) & (ymin > y_base + 1.9), 1, 0))   # 0 wall, 1 roof, 2 slab
     names = np.array(["wall", "roof", "slab"])[kind].astype(object)
+    names = np.where((names == "wall") & (np.abs(nrm[:, 1]) >= 0.5), "trim", np.where(names == "wall", "brick", names)).astype(object)   # red brick walls, white eaves
     kp = DATA / "house_tris_kinds.json"                          # edited model: pool, pavers, fence, bifold doors
     if kp.exists():
         lab = np.array(json.load(open(kp)), dtype=object)
@@ -139,7 +140,17 @@ def main():
     for name in sorted(set(names)):
         sel = names == name
         P3 = np.stack([e[sel] - E0, z[sel] - H0, n[sel] - N0], axis=-1).reshape(-1)
-        model[name] = [round(float(v), 3) for v in P3]
+        model[name] = [round(float(v), 2) for v in P3]
+    # landscape layer: timber deck + pergola with vines and seating, picket pool fence, cottage garden (scripts/landscape.py)
+    import landscape
+    LK, linfo = landscape.build()
+    for name, arr in LK.items():
+        Q = arr.reshape(-1, 3)
+        qx, qp = Q[:, 0] * (-1 if tf.get("mirror_x") else 1), -Q[:, 2]
+        qe = qx * math.cos(th) - qp * math.sin(th) + tf["tx"]
+        qn = qx * math.sin(th) + qp * math.cos(th) + tf["ty"]
+        qz = Q[:, 1] - y_base + ground
+        model[name] = [round(float(v), 2) for v in np.stack([qe - E0, qz - H0, qn - N0], axis=-1).reshape(-1)]
     house_centre = [round(hm.centroid.x - E0, 2), round(ground - H0 + (y_base * 0) + 6.5, 2), round(hm.centroid.y - N0, 2)]
     site = {"model": model, "house_label": house_centre, "house_ground": round(ground, 2), "origin": {"E": E0, "N": N0, "H": H0, "crs": "GDA2020 / MGA zone 55 (EPSG:7855)"},
             "terrain": {"xs": xs, "ns": ns, "h": heights, "extent": [e_min - E0, e_min + size - E0, n_max - size - N0, n_max - N0]},

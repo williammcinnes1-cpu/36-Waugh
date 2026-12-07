@@ -72,7 +72,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it, glass pool fence. House unchanged.</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it. Red brick house (shape unchanged). Timber deck and pergola with vines and seating on the pool's eastern (house) side, white picket pool fence with a gate onto the deck, cottage garden beds and small trees.</div>
 </details>
 
 <div class="views" role="group" aria-label="Camera views">
@@ -148,20 +148,40 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   scene.add(contourGroup);
 
   // house from 337_Prior_Rd_Bilbul.STEP, placed on the roof in the aerial
-  const MAT = { wall: new THREE.MeshLambertMaterial({ color: 0xece6da, side: THREE.DoubleSide }),
-                roof: new THREE.MeshLambertMaterial({ color: 0x5c6166, side: THREE.DoubleSide }),
-                slab: new THREE.MeshLambertMaterial({ color: 0xc9c4ba, side: THREE.DoubleSide }),
-                paving: new THREE.MeshLambertMaterial({ color: 0xe6e1d6, side: THREE.DoubleSide }),
-                coping: new THREE.MeshLambertMaterial({ color: 0xf2efe8, side: THREE.DoubleSide }),
+  // red brick: a canvas texture (230 x 76 mm bricks, 10 mm mortar), mapped by world position on each wall face
+  const brickTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+    g.fillStyle = "#cbbfae"; g.fillRect(0, 0, 512, 512);                    // mortar
+    const bw = 512 / 4, bh = 512 / 12;                                         // 4 bricks across, 12 courses per tile
+    for (let r = 0; r < 12; r++) for (let k = -1; k < 5; k++) {
+      const x = k * bw + (r % 2 ? bw / 2 : 0), shade = 0.82 + Math.random() * 0.3;
+      g.fillStyle = `rgb(${Math.round(150 * shade)},${Math.round(62 * shade)},${Math.round(46 * shade)})`;
+      g.fillRect(x + 2.5, r * bh + 2.5, bw - 5, bh - 5);
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+  })();
+  const L = (c, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ color: c, side: THREE.DoubleSide }, o));
+  const MAT = { brick: L(0xffffff, { map: brickTex }), wall: L(0xece6da), trim: L(0xf4f1ea), roof: L(0x5c6166), slab: L(0xc9c4ba),
+                paving: L(0xe6e1d6), coping: L(0xf2efe8),
                 water: new THREE.MeshPhongMaterial({ color: 0x3fa9e0, transparent: true, opacity: 0.85, shininess: 90, side: THREE.DoubleSide }),
-                fence: new THREE.MeshPhongMaterial({ color: 0xa8d0e0, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }),
-                glass: new THREE.MeshPhongMaterial({ color: 0x7fb2cf, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }),
-                frame: new THREE.MeshLambertMaterial({ color: 0x1f2224, side: THREE.DoubleSide }) };
+                joist: L(0x6b4a30), deck: L(0xa87a52), timber: L(0x8a6240), vine: L(0x4f7a32), lounge: L(0x6b5a48), cushion: L(0xe8e0cf),
+                picket: L(0xf7f5ef), mulch: L(0x5a4330), hedge: L(0x3d5f2c), lavender: L(0x8e7fb8), rose: L(0x4d6e35), bloom: L(0xe58fae),
+                salvia: L(0x6a5aa8), trunk: L(0x5b4636), tree: L(0x6f8f4a) };
+  const brickUV = (g) => {                                                     // world-position UVs, 1 tile = 0.96 m x 0.96 m
+    const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2), S = 1 / 0.96;
+    for (let i = 0; i < p.count; i++) {
+      const ax = Math.abs(n.getX(i)), az = Math.abs(n.getZ(i));
+      uv[i * 2] = (ax > az ? p.getZ(i) : p.getX(i)) * S; uv[i * 2 + 1] = p.getY(i) * S;
+    }
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  };
   const houseGroup = new THREE.Group(); scene.add(houseGroup);
   for (const [kind, arr] of Object.entries(site.model)) {
     const f = new Float32Array(arr.length);
     for (let i = 0; i < arr.length; i += 3) { f[i] = arr[i]; f[i + 1] = arr[i + 1]; f[i + 2] = -arr[i + 2]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(f, 3)); g.computeVertexNormals();
+    if (kind === "brick") brickUV(g);
     houseGroup.add(new THREE.Mesh(g, MAT[kind] || MAT.wall));
   }
   const labels = [], host = document.getElementById("labels");

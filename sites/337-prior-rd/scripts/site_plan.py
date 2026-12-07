@@ -113,7 +113,14 @@ def main():
     pool = put(unary_union([Pb(*PL["main"]), Pb(*PL["step"])]).__geo_interface__)
     fence = put(Pb(*PL["fence"]).__geo_interface__)
     d.polygon([P(*q) for q in pav.exterior.coords], fill=(232, 228, 218, 235), outline=(100, 100, 100, 255))
-    d.line([P(*q) for q in fence.exterior.coords], fill=(120, 200, 235, 255), width=2)
+    import landscape
+    _, LI = landscape.build()
+    for b in LI["beds"]:
+        g = put(Pb(*b).__geo_interface__)
+        d.polygon([P(*q) for q in g.exterior.coords], fill=(110, 150, 80, 220), outline=(60, 90, 40, 255))
+    deck = put(Pb(*LI["deck"]).__geo_interface__)
+    d.polygon([P(*q) for q in deck.exterior.coords], fill=(168, 122, 82, 235), outline=(90, 60, 30, 255))
+    d.line([P(*q) for q in fence.exterior.coords], fill=(255, 255, 255, 255), width=3)
     d.polygon([P(*q) for q in pool.exterior.coords], fill=(40, 170, 230, 240), outline=(0, 90, 160, 255))
     qx, qy = P(pool.centroid.x, pool.centroid.y)
     d.text((qx - 120, qy + 10), "POOL 12.0 × 4.4 m\n+ 4.4 × 2.4 m step-out", font=F(12, True), fill="white", anchor="mm", align="center",
@@ -151,7 +158,9 @@ def main():
         s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(150, 150, 150), outline=(255, 255, 255), width=3); s.text((x0 + 52, y), "House (STEP model, fitted to aerial)", font=F(15), fill=(40, 40, 40)); y += 26
     s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(225, 222, 214), outline=(90, 90, 90)); s.text((x0 + 52, y), "Slabs / covered areas (STEP)", font=F(15), fill=(40, 40, 40)); y += 26
-    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(40, 170, 230), outline=(232, 228, 218), width=4); s.text((x0 + 52, y), "Pool (as 10 Mancini Dr), pavers, fence", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(168, 122, 82), outline=(90, 60, 30)); s.text((x0 + 52, y), "Timber deck + pergola (vines, seating)", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(110, 150, 80), outline=(60, 90, 40)); s.text((x0 + 52, y), "Cottage garden beds", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(40, 170, 230), outline=(232, 228, 218), width=4); s.text((x0 + 52, y), "Pool (as 10 Mancini Dr), pavers, picket fence", font=F(15), fill=(40, 40, 40)); y += 26
     for c, txt in ((3, "Bushfire prone: vegetation category 3"), (0, "Bushfire prone: vegetation buffer")):
         s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=BF_COL[c], outline=(120, 80, 0)); s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     y += 12
