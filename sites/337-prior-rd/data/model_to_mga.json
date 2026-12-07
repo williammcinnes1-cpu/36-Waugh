@@ -1,0 +1,8 @@
+{
+ "rotation_deg": 301.75,
+ "mirror_x": false,
+ "tx": 421703.49738927715,
+ "ty": 6203866.424313786,
+ "iou": 0.877,
+ "note": "model plan P=(x,-z) metres; optionally mirror x, rotate about origin, translate -> MGA55"
+}

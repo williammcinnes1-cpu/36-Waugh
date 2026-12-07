@@ -71,7 +71,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014.</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap).</div>
 </details>
 
 <div class="views" role="group" aria-label="Camera views">
@@ -146,13 +146,24 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   for (const c of site.contours) contourGroup.add(ribbon(c.pts, c.major ? 0.4 : 0.22, c.major ? 0x2fb4ff : 0x8fd6ff, 0.08));
   scene.add(contourGroup);
 
+  // house from 337_Prior_Rd_Bilbul.STEP, placed on the roof in the aerial
+  const MAT = { wall: new THREE.MeshLambertMaterial({ color: 0xece6da, side: THREE.DoubleSide }),
+                roof: new THREE.MeshLambertMaterial({ color: 0x5c6166, side: THREE.DoubleSide }),
+                slab: new THREE.MeshLambertMaterial({ color: 0xc9c4ba, side: THREE.DoubleSide }) };
+  const houseGroup = new THREE.Group(); scene.add(houseGroup);
+  for (const [kind, arr] of Object.entries(site.model)) {
+    const f = new Float32Array(arr.length);
+    for (let i = 0; i < arr.length; i += 3) { f[i] = arr[i]; f[i + 1] = arr[i + 1]; f[i + 2] = -arr[i + 2]; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(f, 3)); g.computeVertexNormals();
+    houseGroup.add(new THREE.Mesh(g, MAT[kind] || MAT.wall));
+  }
   const labels = [], host = document.getElementById("labels");
   function addLabel(text, x, g, dy, z, cls) {
     const el = document.createElement("div"); el.className = "lbl" + (cls ? " " + cls : ""); el.textContent = text; host.appendChild(el);
     labels.push({ el, x, y: g + dy, z, g, dy });
   }
   for (const e of site.edges) addLabel(e.label, e.p[0], e.p[1], 1.5, -e.p[2], "edge");
-  const A = site.address; addLabel("House (address point)", A[0], A[1], 9, -A[2]);
+  const A = site.address, HL = site.house_label; addLabel("House (from STEP model)", HL[0], HL[1], 0, -HL[2]);
   const v3 = new THREE.Vector3();
   function placeLabels() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -170,10 +181,11 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
       for (let i = 0; i < a.count; i++) a.setY(i, (b[i * 3 + 1] - lift) * k + lift); a.needsUpdate = true;
     }
     for (const L of labels) L.y = L.g * k + L.dy;
+    houseGroup.position.y = (site.house_ground - site.origin.H) * (k - 1);
   }
   const VIEWS = {
     "v-over": { eye: [150, 140, 190], at: [0, 0, 0] },
-    "v-house": { eye: [A[0] + 45, 22, -A[2] + 55], at: [A[0], 2, -A[2]] },
+    "v-house": { eye: [HL[0] + 40, 22, -HL[2] + 50], at: [HL[0], 2, -HL[2]] },
     "v-top": { eye: [0.01, 330, 0.01], at: [0, 0, 0] },
   };
   let anim = null;

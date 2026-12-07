@@ -95,9 +95,21 @@ def main():
         x, y = P(e, n)
         d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(255, 255, 255, 255), outline=(0, 0, 0, 255))
         d.text((x + 8, y - 8), f"{zat(e, n):.2f}", font=F(14, True), fill="white", stroke_width=3, stroke_fill="black")
-    ax_, ay_ = P(addr.x, addr.y)
-    d.ellipse([ax_ - 7, ay_ - 7, ax_ + 7, ay_ + 7], fill=(255, 255, 255, 255), outline=(200, 0, 0, 255), width=3)
-    d.text((ax_ + 10, ay_), "address point", font=F(13, True), fill="white", anchor="lm", stroke_width=3, stroke_fill="black")
+    # house and slabs from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial
+    from shapely import affinity
+    tf = json.load(open(DATA / "model_to_mga.json")); MP = json.load(open(DATA / "model_plan.json"))
+    put = lambda g: affinity.translate(affinity.rotate(shape(g), tf["rotation_deg"], origin=(0, 0)), tf["tx"], tf["ty"])
+    for sg in MP["slabs"]:
+        g = put(sg)
+        for part in getattr(g, "geoms", [g]):
+            if part.geom_type == "Polygon" and part.area > 1:
+                d.polygon([P(*q) for q in part.exterior.coords], fill=(225, 222, 214, 220), outline=(90, 90, 90, 255))
+    hm = put(MP["house"])
+    d.polygon([P(*q) for q in hm.exterior.coords], fill=(255, 255, 255, 60), outline=(255, 255, 255, 255))
+    d.line([P(*q) for q in hm.exterior.coords], fill=(255, 255, 255, 255), width=3)
+    hx, hy = P(hm.centroid.x, hm.centroid.y)
+    d.text((hx, hy), f"HOUSE\n(STEP model, {hm.area:.0f} m² roof)", font=F(14, True), fill="white", anchor="mm", align="center",
+           stroke_width=3, stroke_fill=(20, 20, 20))
     img = Image.alpha_composite(img, ov).convert("RGB")
 
     W = img.width + 470
@@ -123,6 +135,8 @@ def main():
         s.rectangle([x0, y + 6, x0 + 40, y + 14], fill=(110, 120, 100))
         s.line([(x0, y + 10), (x0 + 40, y + 10)], fill=col, width=w)
         s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(150, 150, 150), outline=(255, 255, 255), width=3); s.text((x0 + 52, y), "House (STEP model, fitted to aerial)", font=F(15), fill=(40, 40, 40)); y += 26
+    s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=(225, 222, 214), outline=(90, 90, 90)); s.text((x0 + 52, y), "Slabs / covered areas (STEP)", font=F(15), fill=(40, 40, 40)); y += 26
     for c, txt in ((3, "Bushfire prone: vegetation category 3"), (0, "Bushfire prone: vegetation buffer")):
         s.rectangle([x0, y + 2, x0 + 40, y + 18], fill=BF_COL[c], outline=(120, 80, 0)); s.text((x0 + 52, y), txt, font=F(15), fill=(40, 40, 40)); y += 26
     y += 12

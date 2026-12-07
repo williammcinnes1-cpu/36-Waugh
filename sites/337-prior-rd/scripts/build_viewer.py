@@ -111,7 +111,31 @@ def main():
     plt.close("all")
     addr = transform(shape(json.load(open(DATA / "address.geojson"))["features"][0]["geometry"]),
                      lambda c: np.column_stack(TO_MGA.transform(c[:, 0], c[:, 1])))
-    site = {"origin": {"E": E0, "N": N0, "H": H0, "crs": "GDA2020 / MGA zone 55 (EPSG:7855)"},
+    # house model (337_Prior_Rd_Bilbul.STEP, meshed) placed with the fit to the aerial roof (data/model_to_mga.json)
+    T = np.load(DATA / "house_tris.npy").astype(float)
+    tf = json.load(open(DATA / "model_to_mga.json"))
+    th = math.radians(tf["rotation_deg"])
+    px_, py_ = T[..., 0] * (-1 if tf.get("mirror_x") else 1), -T[..., 2]
+    e = px_ * math.cos(th) - py_ * math.sin(th) + tf["tx"]
+    n = px_ * math.sin(th) + py_ * math.cos(th) + tf["ty"]
+    from shapely.geometry import Point as _P
+    hp = shape(json.load(open(DATA / "model_plan.json"))["house"])
+    from shapely import affinity
+    hm = affinity.translate(affinity.rotate(hp, tf["rotation_deg"], origin=(0, 0)), tf["tx"], tf["ty"])
+    x0, y0, x1, y1 = hm.bounds
+    ground = float(np.mean([zat(x, y) for x in np.arange(x0, x1, 1.0) for y in np.arange(y0, y1, 1.0) if hm.contains(_P(x, y))]))
+    y_base = float(T[..., 1].min())
+    z = T[..., 1] - y_base + ground
+    nrm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12
+    ymax, ymin = T[:, :, 1].max(1), T[:, :, 1].min(1)
+    kind = np.where(ymax < y_base + 0.55, 2, np.where((np.abs(nrm[:, 1]) > 0.25) & (ymin > y_base + 1.9), 1, 0))   # 0 wall, 1 roof, 2 slab
+    model = {}
+    for k, name in ((0, "wall"), (1, "roof"), (2, "slab")):
+        sel = kind == k
+        P3 = np.stack([e[sel] - E0, z[sel] - H0, n[sel] - N0], axis=-1).reshape(-1)
+        model[name] = [round(float(v), 3) for v in P3]
+    house_centre = [round(hm.centroid.x - E0, 2), round(ground - H0 + (y_base * 0) + 6.5, 2), round(hm.centroid.y - N0, 2)]
+    site = {"model": model, "house_label": house_centre, "house_ground": round(ground, 2), "origin": {"E": E0, "N": N0, "H": H0, "crs": "GDA2020 / MGA zone 55 (EPSG:7855)"},
             "terrain": {"xs": xs, "ns": ns, "h": heights, "extent": [e_min - E0, e_min + size - E0, n_max - size - N0, n_max - N0]},
             "boundary": drape(cs), "edges": edges, "contours": contours,
             "address": [round(addr.x - E0, 2), round(zat(addr.x, addr.y) - H0, 3), round(addr.y - N0, 2)],

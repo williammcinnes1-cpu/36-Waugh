@@ -24,3 +24,10 @@ level survey before design. Some mapprod3 queries returned 502 errors and were r
 ## Files
 - `site_plan.png`; `viewer/` (3D viewer, published privately at https://claude.ai/artifact/GC1C1uaWX3ujaL6z9kXdCS).
 - `scripts/fetch.py`, `scripts/site_plan.py`, `scripts/build_viewer.py`, `scripts/common.py`.
+
+## House from 337_Prior_Rd_Bilbul.STEP
+SolidWorks STEP (AP214, mm, Y up, 138 solids) meshed with gmsh (`data/house_tris.npy`, metres, model frame). The model's
+roof footprint (≈450 m²) was fitted to the roof in the 2014 aerial (≈455 m² traced): rotation 301.75°, no mirroring,
+overlap (IoU) 0.88 (`data/model_to_mga.json`). The model sits on the mean DEM level under the house. Two slabs outside
+the roofline come from the model: a ≈49 m² covered area in the north-east corner between the wings and a 7.5 × 4.2 m
+slab on the west side by the driveway (`data/model_plan.json`).
