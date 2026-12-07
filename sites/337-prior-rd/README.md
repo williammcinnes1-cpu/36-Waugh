@@ -34,18 +34,19 @@ slab on the west side by the driveway (`data/model_plan.json`).
 
 ## Pool and pool area (client brief; house unchanged)
 `scripts/edit_model.py` adds the pool to the STEP in OpenCASCADE (via gmsh) and writes `model/337_Prior_Rd_Bilbul_pool.step`.
-The house is left exactly as modelled (an earlier bifold-door edit was undone at the client's request); only the
-placeholder rectangle is removed. Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out,
+The house is left as modelled except the second big window in the south wall facing the pool (≈2.89 m), which the
+client asked to become 3-panel bifold doors; the placeholder rectangle is removed. Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out,
 1.6 m deep), placed 4 m further from the house than the placeholder, step-out on the house side; pavers 1.6 m wide
 round it (≈152 m² including the pool), 0.15 m above ground. Pavers are 5.5 m from the house,
 34 m from the nearest boundary and 7 m clear of the bushfire buffer.
 
 ## Landscape (client brief) — `scripts/landscape.py`, viewer and plan only (not in the STEP)
 - House shown in red brick (walls) with white eaves; its shape is unchanged.
-- Timber deck and pergola, 8.0 × 4.3 m, on the pool's eastern (house) side between the pavers and the house: decking
-  flush with the pavers, 150 mm posts, beams and rafters at 2.7 m, vines up the posts and over the rafters, an L-shaped
-  outdoor lounge, coffee table and two armchairs.
+- L-shaped timber deck and pergola at the southern end (≈71 m²): one arm along the house (≈9 × 4.3 m), one down the
+  pool's south-east end (4 × 8 m); 150 mm posts, beams and rafters at 2.7 m, vines on every post and over the rafters,
+  an outdoor lounge with a return, coffee table and two armchairs in the corner. 2.2 m clear of the house eaves.
+- Paved landing from the new bifold doors to the pool area.
 - Country-style white timber picket pool fence, 1.2 m: 70 mm pickets with 90 mm gaps, rails on the pool side, posts
-  every 2.4 m, gate onto the deck (intent of AS 1926.1; the certifier confirms gaps, gate latch and non-climbable zones).
-- Cottage garden beds 1.5 m wide outside the pavers on the other three sides (low hedging, lavender, roses, salvia) and
+  every 2.4 m, gate onto the pergola's house-side arm (intent of AS 1926.1; the certifier confirms gaps, gate latch and non-climbable zones).
+- Cottage garden beds 1.5 m wide outside the pavers (north-west end, far side, end of the pergola arm) (low hedging, lavender, roses, salvia) and
   four small ornamental trees at the corners; climbing roses on the deck-side fence.

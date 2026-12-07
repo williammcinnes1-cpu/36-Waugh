@@ -16,7 +16,19 @@ occ = gmsh.model.occ
 occ.importShapes(sys.argv[1]); occ.synchronize()
 B = lambda x0, x1, y0, y1, z0, z1: occ.addBox(x0 * MM, y0 * MM, z0 * MM, (x1 - x0) * MM, (y1 - y0) * MM, (z1 - z0) * MM)
 kinds = {}
-# 1. the house is left exactly as modelled; 2. drop the placeholder sheet
+# 1. the house is left as modelled except one change the client asked for: the second big window in the south wall
+#    (x 8.63-11.52 m, facing the pool) becomes 3-panel bifold doors (opening cut to the floor)
+DOOR = (8.63, 11.52); HEAD = 21.05; WALL_Z = (32.95, 33.75)
+out, _ = occ.cut([(3, 4)], [(3, B(DOOR[0], DOOR[1], FLOOR - 0.01, HEAD, *WALL_Z))])
+zc = 33.29
+w = (DOOR[1] - DOOR[0]) / 3
+for k in range(3):
+    p0, p1 = DOOR[0] + k * w, DOOR[0] + (k + 1) * w
+    f = 0.05
+    for bx in ((p0, p0 + f, FLOOR, HEAD), (p1 - f, p1, FLOOR, HEAD), (p0, p1, FLOOR, FLOOR + 0.09), (p0, p1, HEAD - f, HEAD)):
+        kinds[B(bx[0], bx[1], bx[2], bx[3], zc - 0.03, zc + 0.03)] = "frame"
+    kinds[B(p0 + f, p1 - f, FLOOR + 0.09, HEAD - f, zc - 0.005, zc + 0.005)] = "glass"
+# 2. drop the placeholder sheet
 occ.remove([(3, 6)], recursive=True)
 # 4. pool the same size as 10 Mancini Drive: 12.0 x 4.4 m main body + 4.4 x 2.4 m step-out (T), centred on the
 #    placeholder, house-side edge kept, step-out away from the house; pavers 1.6 m wide round it (as at Mancini),
@@ -41,7 +53,7 @@ cop, _ = occ.cut(cop_out, cop_in)
 for d, t in cop: kinds[t] = "coping"
 # 5. the pool fence and garden are built by scripts/landscape.py (country-style picket fence)
 fx0, fx1, fz0, fz1 = M0[0] - 1.0, M0[1] + 1.0, S0[2] - 1.0, M0[3] + 1.0
-json.dump({"main": M0, "step": S0, "pavers_outer": list(PAV),
+json.dump({"door": DOOR, "main": M0, "step": S0, "pavers_outer": list(PAV),
            "fence": [fx0, fx1, fz0, fz1], "floor": FLOOR, "ground": G0}, open(sys.argv[3].replace(".npy", "_layout.json"), "w"))
 occ.synchronize()
 gmsh.write(sys.argv[2])                                                            # modified STEP

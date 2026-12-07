@@ -1,5 +1,6 @@
-"""Landscape layer for 337 Prior Road (model frame: x along the pool, y up, z away from the house; metres): a timber
-deck and pergola with vines and seating between the pool and the house (the pool's eastern side), a country-style
+"""Landscape layer for 337 Prior Road (model frame: x along the pool, y up, z away from the house; metres): an L-shaped
+timber deck and pergola with vines and seating at the southern end (one arm along the house, one down the pool's
+south-east end), a paved landing outside the new bifold doors, a country-style
 white picket pool fence with a gate onto the deck, and cottage-garden beds (lavender, roses, low hedging, small
 ornamental trees) outside the fence. Returns triangles per material kind.
 
@@ -56,53 +57,69 @@ def build():
     rnd = random.Random(7)
     t = Tris()
 
-    # ---- timber deck and pergola between the pool and the house (the pool's eastern side)
-    dx0, dx1, dz0, dz1 = cx - 4.0, cx + 4.0, 37.2, PAV[2]
-    t.box("joist", dx0, dx1, G0, TOP - 0.03, dz0, dz1)
-    z = dz0
-    while z < dz1 - 0.01:                                            # decking boards running along x
-        t.box("deck", dx0, dx1, TOP - 0.03, TOP, z, min(z + 0.135, dz1)); z += 0.145
+    # ---- L-shaped timber deck and pergola at the southern (south-south-east) end: one arm along the house, one arm down
+    #      the pool's south-east end; vines on every post and over the rafters; seating in the corner
     H = 2.7
-    posts_x = (dx0 + 0.15, cx, dx1 - 0.15)
-    posts_z = (dz0 + 0.15, dz1 - 0.15)
-    for px in posts_x:
-        for pz in posts_z:
-            t.box("timber", px - 0.075, px + 0.075, TOP, TOP + H, pz - 0.075, pz + 0.075)
-    for pz in posts_z:                                               # beams
-        t.box("timber", dx0 - 0.3, dx1 + 0.3, TOP + H - 0.25, TOP + H, pz - 0.05, pz + 0.05)
-    x = dx0 - 0.2
-    while x <= dx1 + 0.21:                                           # rafters
-        t.box("timber", x - 0.025, x + 0.025, TOP + H, TOP + H + 0.2, dz0 - 0.3, dz1 + 0.3); x += 0.6
-    # vines: up every post, and a loose canopy over the rafters (denser towards the posts)
-    for px in posts_x:
-        for pz in posts_z:
-            for k in range(6):
-                y = TOP + 0.3 + k * 0.42
-                t.blob("vine", px + rnd.uniform(-0.1, 0.1), y, pz + rnd.uniform(-0.1, 0.1), 0.28, 0.3, 0.28, rnd=rnd)
-    for i in range(60):
-        vx = rnd.uniform(dx0, dx1); vz = rnd.uniform(dz0, dz1)
-        near = min(math.hypot(vx - px, vz - pz) for px in posts_x for pz in posts_z)
-        if rnd.random() < 0.85 - 0.12 * near:
-            t.blob("vine", vx, TOP + H + 0.28, vz, rnd.uniform(0.5, 0.9), 0.18, rnd.uniform(0.5, 0.9), rnd=rnd)
-    for i in range(14):                                              # trailing bits hanging from the beams
-        vx = rnd.uniform(dx0, dx1); pz = rnd.choice(posts_z)
-        t.blob("vine", vx, TOP + H - 0.35, pz + rnd.uniform(-0.1, 0.1), 0.22, 0.4, 0.15, rnd=rnd)
-    # seating: L-shaped lounge on the house side, coffee table, two armchairs facing it
-    sz0 = dz0 + 0.45
-    t.box("lounge", cx - 2.6, cx + 1.6, TOP, TOP + 0.42, sz0, sz0 + 0.85)
-    t.box("cushion", cx - 2.6, cx + 1.6, TOP + 0.42, TOP + 0.8, sz0, sz0 + 0.2)
-    t.box("lounge", cx - 2.6, cx - 1.75, TOP, TOP + 0.42, sz0 + 0.85, sz0 + 2.4)
-    t.box("cushion", cx - 2.6, cx - 2.4, TOP + 0.42, TOP + 0.8, sz0 + 0.85, sz0 + 2.4)
-    t.box("cushion", cx - 2.55, cx + 1.55, TOP + 0.42, TOP + 0.5, sz0 + 0.2, sz0 + 0.85)
-    t.box("timber", cx - 0.9, cx + 0.5, TOP + 0.38, TOP + 0.43, sz0 + 1.3, sz0 + 2.1)
-    t.box("timber", cx - 0.85, cx + 0.45, TOP, TOP + 0.38, sz0 + 1.35, sz0 + 2.05)
-    for ax in (cx - 0.9, cx + 0.5):
-        t.box("lounge", ax - 0.38, ax + 0.38, TOP, TOP + 0.42, sz0 + 2.6, sz0 + 3.35)
-        t.box("cushion", ax - 0.38, ax + 0.38, TOP + 0.42, TOP + 0.75, sz0 + 3.15, sz0 + 3.35)
+    armA = (11.6, PAV[1] + 4.0, 37.2, PAV[2])                          # along the house (x0, x1, z0, z1)
+    armB = (PAV[1], PAV[1] + 4.0, PAV[2], PAV[3] - 2.0)                 # down the pool's south-east end
+    for (x0, x1, z0, z1), along_x in ((armA, True), (armB, False)):
+        t.box("joist", x0, x1, G0, TOP - 0.03, z0, z1)
+        if along_x:
+            z = z0
+            while z < z1 - 0.01: t.box("deck", x0, x1, TOP - 0.03, TOP, z, min(z + 0.135, z1)); z += 0.145
+        else:
+            x = x0
+            while x < x1 - 0.01: t.box("deck", x, min(x + 0.135, x1), TOP - 0.03, TOP, z0, z1); x += 0.145
+    posts = set()
+    for v in (armA[0] + 0.15, (armA[0] + armB[0]) / 2, armB[0] + 0.15, armA[1] - 0.15):
+        for w_ in (armA[2] + 0.15, armA[3] - 0.15):
+            posts.add((round(v, 3), round(w_, 3)))
+    for w_ in ((armB[2] + armB[3]) / 2, armB[3] - 0.15):
+        for v in (armB[0] + 0.15, armB[1] - 0.15):
+            posts.add((round(v, 3), round(w_, 3)))
+    posts.discard((round(armB[0] + 0.15, 3), round(armA[3] - 0.15, 3)))   # keep the corner open onto the pool area
+    for px, pz in posts:
+        t.box("timber", px - 0.075, px + 0.075, TOP, TOP + H, pz - 0.075, pz + 0.075)
+    for pz in (armA[2] + 0.15, armA[3] - 0.15):                         # arm A beams (along x)
+        t.box("timber", armA[0] - 0.3, armA[1] + 0.3, TOP + H - 0.25, TOP + H, pz - 0.05, pz + 0.05)
+    for px in (armB[0] + 0.15, armB[1] - 0.15):                         # arm B beams (along z)
+        t.box("timber", px - 0.05, px + 0.05, TOP + H - 0.25, TOP + H, armA[3] - 0.3, armB[3] + 0.3)
+    x = armA[0] - 0.2
+    while x <= armA[1] + 0.21:                                          # arm A rafters (along z)
+        t.box("timber", x - 0.025, x + 0.025, TOP + H, TOP + H + 0.2, armA[2] - 0.3, armA[3] + 0.3); x += 0.6
+    z = armA[3] + 0.4
+    while z <= armB[3] + 0.21:                                          # arm B rafters (along x)
+        t.box("timber", armB[0] - 0.3, armB[1] + 0.3, TOP + H, TOP + H + 0.2, z - 0.025, z + 0.025); z += 0.6
+    for px, pz in posts:
+        for k in range(6):
+            t.blob("vine", px + rnd.uniform(-0.1, 0.1), TOP + 0.3 + k * 0.42, pz + rnd.uniform(-0.1, 0.1), 0.28, 0.3, 0.28, rnd=rnd)
+    for arm in (armA, armB):
+        for i in range(40):
+            vx = rnd.uniform(arm[0], arm[1]); vz = rnd.uniform(arm[2], arm[3])
+            near = min(math.hypot(vx - px, vz - pz) for px, pz in posts)
+            if rnd.random() < 0.85 - 0.12 * near:
+                t.blob("vine", vx, TOP + H + 0.28, vz, rnd.uniform(0.5, 0.9), 0.18, rnd.uniform(0.5, 0.9), rnd=rnd)
+    # seating in the corner of the L: lounge along the house-side edge, return down arm B, coffee table, two armchairs
+    cxA, sz0 = armB[0] + 0.3, armA[2] + 0.45
+    t.box("lounge", cxA - 4.0, cxA + 3.2, TOP, TOP + 0.42, sz0, sz0 + 0.85)
+    t.box("cushion", cxA - 4.0, cxA + 3.2, TOP + 0.42, TOP + 0.8, sz0, sz0 + 0.2)
+    t.box("cushion", cxA - 3.95, cxA + 3.15, TOP + 0.42, TOP + 0.5, sz0 + 0.2, sz0 + 0.85)
+    t.box("lounge", armB[1] - 1.3, armB[1] - 0.45, TOP, TOP + 0.42, sz0 + 0.85, sz0 + 3.0)
+    t.box("cushion", armB[1] - 0.65, armB[1] - 0.45, TOP + 0.42, TOP + 0.8, sz0 + 0.85, sz0 + 3.0)
+    tcx, tcz = armB[0] + 1.4, sz0 + 1.8
+    t.box("timber", tcx - 0.7, tcx + 0.7, TOP + 0.38, TOP + 0.43, tcz - 0.4, tcz + 0.4)
+    t.box("timber", tcx - 0.65, tcx + 0.65, TOP, TOP + 0.38, tcz - 0.35, tcz + 0.35)
+    for ax in (tcx - 2.6, tcx - 1.6):
+        t.box("lounge", ax - 0.38, ax + 0.38, TOP, TOP + 0.42, tcz + 0.2, tcz + 0.95)
+        t.box("cushion", ax - 0.38, ax + 0.38, TOP + 0.42, TOP + 0.75, tcz + 0.75, tcz + 0.95)
+    # paved landing outside the new bifold doors (house wall to the pool area)
+    door = L.get("door", (8.63, 11.52))
+    t.box("paving", door[0] - 0.4, min(door[1] + 0.4, armA[0]), G0, TOP, 33.45, PAV[2])
+    dx0, dx1, dz0, dz1 = armA[0], armA[1], armA[2], armB[3]
 
     # ---- country-style white picket pool fence (1.2 m), gate onto the deck
     fx0, fx1, fz0, fz1 = L["fence"]
-    gate = (cx - 0.5, cx + 0.5)
+    gate = (13.5, 14.5)                                               # opens onto the pergola's house-side arm
     runs = [((fx0, fz0), (fx1, fz0)), ((fx1, fz0), (fx1, fz1)), ((fx1, fz1), (fx0, fz1)), ((fx0, fz1), (fx0, fz0))]
     for (xa, za), (xb, zb) in runs:
         Lr = math.hypot(xb - xa, zb - za); ux, uz = (xb - xa) / Lr, (zb - za) / Lr
@@ -135,8 +152,8 @@ def build():
     # ---- cottage garden beds outside the fence (not the deck side): mulch, lavender, roses, low hedge, small trees
     W = 1.5                                                            # bed width, just outside the pavers
     beds = [(PAV[0] - W, PAV[0], PAV[2], PAV[3] + W),                  # north-west end
-            (PAV[1], PAV[1] + W, PAV[2], PAV[3] + W),                  # south-east end
-            (PAV[0], PAV[1], PAV[3], PAV[3] + W)]                      # far side
+            (PAV[0], PAV[1] + 4.0, PAV[3], PAV[3] + W),                # far side, running past the pergola
+            (PAV[1], PAV[1] + 4.0, PAV[3] - 2.0, PAV[3])]              # end of the pergola arm
     for x0, x1, z0, z1 in beds:
         t.box("mulch", x0, x1, G0, G0 + 0.06, z0, z1)
         along_x = (x1 - x0) > (z1 - z0)
@@ -160,14 +177,15 @@ def build():
                         for _ in range(5):
                             a = rnd.uniform(0, 2 * math.pi)
                             t.blob("bloom", bx + 0.32 * math.cos(a), G0 + rnd.uniform(0.5, 0.8), bz + 0.32 * math.sin(a), 0.07, 0.07, 0.07, seg=5, ring=3)
-    for tx, tz in ((PAV[0] - 0.75, PAV[3] + 0.75), (PAV[1] + 0.75, PAV[3] + 0.75), (PAV[0] - 0.75, PAV[2] + 0.8), (PAV[1] + 0.75, PAV[2] + 0.8)):
+    for tx, tz in ((PAV[0] - 0.75, PAV[3] + 0.75), (PAV[1] + 3.2, PAV[3] + 0.75), (PAV[0] - 0.75, PAV[2] + 0.8)):
         t.box("trunk", tx - 0.07, tx + 0.07, G0, G0 + 2.0, tz - 0.07, tz + 0.07)
         t.blob("tree", tx, G0 + 2.9, tz, 1.3, 1.1, 1.3, seg=9, ring=6, rnd=rnd)
     # climbing roses / vines on the deck-side fence run either side of the gate
-    for gx in (gate[0] - 1.2, gate[1] + 1.2, fx0 + 1.2, fx1 - 1.2):
+    for gx in (gate[0] - 1.2, fx0 + 1.2, cx):
         for k in range(4):
             t.blob("vine", gx + rnd.uniform(-0.25, 0.25), TOP + 0.3 + k * 0.3, fz0 - 0.12, 0.3, 0.25, 0.12, rnd=rnd)
-    info = {"deck": [round(dx0, 2), round(dx1, 2), dz0, round(dz1, 2)], "pergola_height": H,
+    info = {"deck": [round(dx0, 2), round(dx1, 2), dz0, round(dz1, 2)], "armA": [round(v, 2) for v in armA],
+            "armB": [round(v, 2) for v in armB], "landing": [door[0] - 0.4, min(door[1] + 0.4, armA[0]), 33.45, round(PAV[2], 2)], "pergola_height": H,
             "fence": [round(v, 2) for v in (fx0, fx1, fz0, fz1)], "beds": [[round(v, 2) for v in b] for b in beds]}
     return {k: np.array(v, float) for k, v in t.k.items()}, info
 
