@@ -22,5 +22,5 @@ contours are generated from the 5 m DEM, which comes from stereo imagery and is 
 level survey before design. Some mapprod3 queries returned 502 errors and were retried.
 
 ## Files
-- `site_plan.png`; `viewer/` (3D viewer, published privately at https://claude.ai/artifact/ — see the session).
+- `site_plan.png`; `viewer/` (3D viewer, published privately at https://claude.ai/artifact/GC1C1uaWX3ujaL6z9kXdCS).
 - `scripts/fetch.py`, `scripts/site_plan.py`, `scripts/build_viewer.py`, `scripts/common.py`.
