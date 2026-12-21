@@ -57,3 +57,10 @@ ceiling (15°) rising to 3.35 m inside and under the porch; open to the pool (no
 4.28 m. L kitchen in the north-east back corner, open fireplace with an external stone chimney (top ≈5.3 m) in the
 middle of the outer wall, couch facing the fire under the raised ceiling, 8 ft pool table at the south-west end. The L-shaped wing tried earlier
 was removed at the client's request. About 10.1 m from the north boundary (inside the 10 m line).
+
+## Driveway (bitumen) area
+House.IGS does not model the driveway (its 0.01 m surface is the north/east border strip). The bitumen driveway was
+traced from the 2014 aerial inside a hand-drawn bound (low-saturation grey, holes for the planted island and tree
+shadows): ≈610 m² within the lot (`data/driveway_aerial_mga.json`), from the street boundary round the lawn island to
+the shed apron. Excludes the concrete crossover in the road reserve and the light concrete apron at the garage.
+Accuracy about ±5–10 % (tree shadows and kerb edges).
