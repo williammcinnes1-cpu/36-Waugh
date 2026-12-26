@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>337 Prior Road 3D</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A rotatable 3D site viewer for a rural house block: aerial photo draped on the terrain, lot boundary, contours and bushfire overlay. Shows a red brick house with a T-shaped pool, timber pergola with vines, picket pool fence, cottage garden and retractable striped awnings. Sliders set the date and time of day to show sun and shade.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: full-bleed 3D survey view; a compact field-card panel top-left, view buttons along the bottom edge */
@@ -69,6 +74,8 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
 }
 
 </style>
+</head>
+<body>
 
 <div id="stage"></div>
 <div id="status">Loading site…</div>
@@ -89,9 +96,10 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
     <label><span class="swatch" style="background: var(--boundary)"></span>Lot boundary</label>
     <label><input type="checkbox" id="t-bf"> <span class="swatch" style="background: #ff9a3c"></span>Bushfire prone land</label>
     <label><input type="checkbox" id="t-contours" checked> <span class="swatch" style="background: #5ac8ff"></span>0.25 m contours</label>
+    <label><input type="checkbox" id="t-awn" checked> Retractable awnings out (pool side of the house)</label>
     <label><input type="checkbox" id="t-exag"> Exaggerate levels ×10 (block is very flat)</label>
   </div>
-  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it. Red brick house; the second big window facing the pool is now 3-panel bifold doors with a paved landing. L-shaped timber deck and pergola at the southern end (along the house and down the pool's south-east end) with vines, and a fixed sheet-metal roof over the corner seating, white picket pool fence with a gate onto the pergola, cottage garden beds and small trees.</div>
+  <div class="note">Drag to rotate, pinch or scroll to zoom, two fingers or right-drag to pan. Levels from the NSW 5 m elevation grid, indicative only. Aerial Feb 2014. House from 337_Prior_Rd_Bilbul.STEP, fitted to the roof in the aerial (88% overlap). Pool the same size as 10 Mancini Drive (12.0 × 4.4 m plus a 4.4 × 2.4 m step-out), 4 m beyond the placeholder with the step-out on the house side, 1.6 m pavers round it. Red brick house; the second big window facing the pool is now 3-panel bifold doors with a paved landing. L-shaped timber deck and pergola at the southern end (along the house and down the pool's south-east end) with vines, and a fixed sheet-metal roof over the corner seating; retractable striped folding-arm awnings over the window, the bifold doors and the two east-wing windows on the pool side (switch them in and out), white picket pool fence with a gate onto the pergola, cottage garden beds and small trees.</div>
 </details>
 
 <section class="sunbox" aria-label="Sun and shadows">
@@ -209,7 +217,13 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
                 joist: L(0x6b4a30), deck: L(0xa87a52), timber: L(0x8a6240), vine: L(0x4f7a32), lounge: L(0x6b5a48), cushion: L(0xe8e0cf),
                 picket: L(0xf7f5ef), mulch: L(0x5a4330), hedge: L(0x3d5f2c), lavender: L(0x8e7fb8), rose: L(0x4d6e35), bloom: L(0xe58fae),
                 salvia: L(0x6a5aa8), trunk: L(0x5b4636), tree: L(0x6f8f4a),
-                roofsheet: L(0x6e716d), flashing: L(0x4b4e4b) };
+                roofsheet: L(0x6e716d), flashing: L(0x4b4e4b), cassette: L(0xece8de), awning_arm: L(0x3a3c3e) };
+  // country-style striped awning fabric (cream and forest green, 0.25 m stripes)
+  MAT.awning = L(0xffffff, { map: (() => {
+    const c = document.createElement("canvas"); c.width = 64; c.height = 8; const g = c.getContext("2d");
+    g.fillStyle = "#efe8d6"; g.fillRect(0, 0, 64, 8); g.fillStyle = "#3f5f45"; g.fillRect(0, 0, 32, 8);
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.encoding = THREE.sRGBEncoding; return tx; })() });
+  const meshesByKind = {};
   const brickUV = (g) => {                                                     // world-position UVs, 1 tile = 0.96 m x 0.96 m
     const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2), S = 1 / 0.96;
     for (let i = 0; i < p.count; i++) {
@@ -220,13 +234,15 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   };
   const houseGroup = new THREE.Group(); scene.add(houseGroup);
   for (const [kind, arr] of Object.entries(site.model)) {
+    if (kind.endsWith("_uv")) continue;
     const f = new Float32Array(arr.length);
     for (let i = 0; i < arr.length; i += 3) { f[i] = arr[i]; f[i + 1] = arr[i + 1]; f[i + 2] = -arr[i + 2]; }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(f, 3)); g.computeVertexNormals();
     if (kind === "brick") brickUV(g);
+    if (kind === "awning" && site.model.awning_uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(site.model.awning_uv, 2));
     const mesh = new THREE.Mesh(g, MAT[kind] || MAT.wall);
     mesh.castShadow = !("water fence glass".includes(kind)); mesh.receiveShadow = true;
-    houseGroup.add(mesh);
+    houseGroup.add(mesh); meshesByKind[kind] = mesh;
   }
   const labels = [], host = document.getElementById("labels");
   function addLabel(text, x, g, dy, z, cls) {
@@ -271,6 +287,7 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   Object.keys(VIEWS).forEach((id) => document.getElementById(id).addEventListener("click", () => go(id)));
   go("v-over");
   document.getElementById("t-bf").addEventListener("change", (e) => { tmat.map = e.target.checked && texB ? texB : texA; tmat.needsUpdate = true; });
+  document.getElementById("t-awn").addEventListener("change", (e) => { for (const k of ["awning", "awning_arm"]) if (meshesByKind[k]) meshesByKind[k].visible = e.target.checked; });
   document.getElementById("t-contours").addEventListener("change", (e) => { contourGroup.visible = e.target.checked; });
   document.getElementById("t-exag").addEventListener("change", (e) => setExag(e.target.checked ? 10 : 1));
   window.addEventListener("resize", () => { camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(stage.clientWidth, stage.clientHeight); });
@@ -337,3 +354,5 @@ dd { margin: 0; font-family: var(--mono); font-size: 12px; font-variant-numeric:
   })(performance.now());
 })();
 </script>
+</body>
+</html>

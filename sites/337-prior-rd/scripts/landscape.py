@@ -200,7 +200,32 @@ def build():
     for gx in (gate[0] - 1.2, fx0 + 1.2, cx):
         for k in range(4):
             t.blob("vine", gx + rnd.uniform(-0.25, 0.25), TOP + 0.3 + k * 0.3, fz0 - 0.12, 0.3, 0.25, 0.12, rnd=rnd)
-    info = {"deck": [round(dx0, 2), round(dx1, 2), dz0, round(dz1, 2)], "armA": [round(v, 2) for v in armA],
+    # ---- retractable folding-arm awnings on the pool-facing (west-south-west) wall: over the window, the bifold doors and
+    #      the two east-wing windows. Cassette under the eaves, fabric pitched down 10 deg, front bar with a valance,
+    #      two folding arms. "awning"/"awning_arm" are the extended parts (the viewer can retract them); "cassette" stays.
+    AWN = [(4.36, 6.78, 21.05, 33.34, 2.4), (8.63, 11.52, 21.05, 33.34, 2.4),      # (x0, x1, window head y, wall face z, projection)
+           (15.34, 17.75, 20.92, 34.44, 2.2), (18.85, 21.27, 20.92, 34.44, 2.2)]
+    pitch = math.radians(10)                                            # ~2 m headroom at the front bar
+    awnings = []
+    for x0, x1, head, zf, proj in AWN:
+        a0, a1 = x0 - 0.25, x1 + 0.25
+        yt = head + 0.2
+        t.box("cassette", a0 - 0.05, a1 + 0.05, yt - 0.06, yt + 0.14, zf, zf + 0.22)
+        zb, yb = zf + 0.2 + proj * math.cos(pitch), yt - proj * math.sin(pitch)
+        t.quad("awning", (a0, yt, zf + 0.2), (a1, yt, zf + 0.2), (a1, yb, zb), (a0, yb, zb))
+        t.box("awning_arm", a0, a1, yb - 0.05, yb + 0.03, zb - 0.04, zb + 0.04)               # front bar
+        t.quad("awning", (a0, yb, zb + 0.04), (a1, yb, zb + 0.04), (a1, yb - 0.18, zb + 0.04), (a0, yb - 0.18, zb + 0.04))   # valance
+        for ax in (a0 + 0.15, a1 - 0.15):                                                     # folding arms (elbow down)
+            ex, ey, ez = ax, yt - 0.35, zf + 0.2 + proj * 0.55
+            for (p0, p1) in (((ax, yt - 0.12, zf + 0.22), (ex, ey, ez)), ((ex, ey, ez), (ax, yb - 0.02, zb - 0.05))):
+                n = 6
+                for k in range(n):
+                    q0 = [p0[j] + (p1[j] - p0[j]) * k / n for j in range(3)]
+                    q1 = [p0[j] + (p1[j] - p0[j]) * (k + 1) / n for j in range(3)]
+                    lo = [min(q0[j], q1[j]) for j in range(3)]; hi = [max(q0[j], q1[j]) for j in range(3)]
+                    t.box("awning_arm", lo[0] - 0.02, hi[0] + 0.02, lo[1] - 0.02, hi[1] + 0.02, lo[2] - 0.02, hi[2] + 0.02)
+        awnings.append([round(a0, 2), round(a1, 2), round(zf, 2), round(zb + 0.04, 2), round(yb - 0.18 - G0, 2)])
+    info = {"awnings": awnings, "deck": [round(dx0, 2), round(dx1, 2), dz0, round(dz1, 2)], "armA": [round(v, 2) for v in armA],
             "armB": [round(v, 2) for v in armB], "fixed_roof": [round(v, 2) for v in (rx0, rx1, rz0, rz1)], "landing": [door[0] - 0.4, min(door[1] + 0.4, armA[0]), 33.45, round(PAV[2], 2)], "pergola_height": H,
             "fence": [round(v, 2) for v in (fx0, fx1, fz0, fz1)], "beds": [[round(v, 2) for v in b] for b in beds]}
     return {k: np.array(v, float) for k, v in t.k.items()}, info

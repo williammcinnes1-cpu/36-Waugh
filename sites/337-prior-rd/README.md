@@ -52,3 +52,9 @@ round it (≈152 m² including the pool), 0.15 m above ground. Pavers are 5.5 m 
   every 2.4 m, gate onto the pergola's house-side arm (intent of AS 1926.1; the certifier confirms gaps, gate latch and non-climbable zones).
 - Cottage garden beds 1.5 m wide outside the pavers (north-west end, far side, end of the pergola arm) (low hedging, lavender, roses, salvia) and
   four small ornamental trees at the corners; climbing roses on the deck-side fence.
+
+## Retractable awnings (client brief) — `scripts/landscape.py`
+Folding-arm awnings on the pool-facing (west-south-west) wall, which takes the afternoon sun: over the 2.4 m window
+and the new bifold doors (2.4 m projection) and over the two east-wing windows (2.2 m, clear of the pergola).
+Cassette under the eaves, striped cream/green fabric pitched down 10°, front bar and valance about 2.1 m above the
+landing, two folding arms each. The viewer has a switch to show them retracted (fabric and arms hidden).

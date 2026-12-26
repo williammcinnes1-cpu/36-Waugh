@@ -151,6 +151,8 @@ def main():
         qn = qx * math.sin(th) + qp * math.cos(th) + tf["ty"]
         qz = Q[:, 1] - y_base + ground
         model[name] = [round(float(v), 2) for v in np.stack([qe - E0, qz - H0, qn - N0], axis=-1).reshape(-1)]
+        if name == "awning":                                            # stripes run out from the wall: u along the wall
+            model["awning_uv"] = [round(float(v), 3) for v in np.stack([Q[:, 0] / 0.5, Q[:, 2] / 0.5], axis=-1).reshape(-1)]
     house_centre = [round(hm.centroid.x - E0, 2), round(ground - H0 + (y_base * 0) + 6.5, 2), round(hm.centroid.y - N0, 2)]
     site = {"model": model, "house_label": house_centre, "house_ground": round(ground, 2), "origin": {"E": E0, "N": N0, "H": H0, "crs": "GDA2020 / MGA zone 55 (EPSG:7855)"},
             "terrain": {"xs": xs, "ns": ns, "h": heights, "extent": [e_min - E0, e_min + size - E0, n_max - size - N0, n_max - N0]},
